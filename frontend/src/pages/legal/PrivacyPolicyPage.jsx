@@ -75,9 +75,12 @@ const PrivacyPolicyPage = () => (
       </li>
     </ul>
     <p>
-      Visitors in the European Economic Area, the United Kingdom, and Switzerland are asked for consent before
-      personalized ads or non-essential cookies are used, through a Google-certified consent management platform.
-      You can change your choice at any time using the privacy or cookie settings link shown on the Site.
+      For visitors in the European Economic Area, the United Kingdom, and Switzerland, ads are served through
+      Google’s consent management platform, which is certified under the IAB Transparency &amp; Consent Framework.
+      It asks for your consent before personalized ads or advertising cookies are used. If you decline, Google may
+      show non-personalized ads, which use cookies only for frequency capping, aggregated reporting, and fraud
+      prevention. You can change your choice at any time with the “Privacy and cookie settings” link that the
+      consent message adds to the Site.
     </p>
 
     <h2>Other third-party services</h2>
