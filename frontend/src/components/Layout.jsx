@@ -1,7 +1,9 @@
 // components/Layout.jsx
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
 import ElevenLabsConvai from './ElevenLabsConvai';
+import AdSense from './AdSense';
 
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,8 +28,17 @@ const Layout = ({ children }) => {
     { to: '/automations', label: 'Automations' }
   ];
 
+  // Default canonical/og:url for every page; individual pages can override it.
+  const canonicalPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : '/';
+  const canonicalUrl = `https://codebyced.com${canonicalPath}`;
+
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content="CodeByCed" />
+      </Helmet>
       {/* Navigation Bar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-gray-800/50 text-white shadow-lg">
         <div className="max-w-6xl mx-auto px-4">
@@ -135,6 +146,9 @@ const Layout = ({ children }) => {
       <main className="pt-16">
         {children}
       </main>
+
+      {/* Google AdSense (only when REACT_APP_ADSENSE_PUBLISHER_ID is set) */}
+      <AdSense />
 
       {/* ElevenLabs Convai Widget */}
       <ElevenLabsConvai />

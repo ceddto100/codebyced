@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "redirects": [
+    { "source": "/services/ai", "destination": "/services/ai-conversational-tools", "permanent": true },
+    { "source": "/services/apps", "destination": "/services/app-development", "permanent": true },
+    { "source": "/honorable-mentions", "destination": "/mentions", "permanent": true },
+    { "source": "/privacy", "destination": "/privacy-policy", "permanent": true },
+    { "source": "/terms-of-service", "destination": "/terms", "permanent": true },
+    { "source": "/terms-and-conditions", "destination": "/terms", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://codebyced.onrender.com/sitemap.xml" },
+    { "source": "/ads.txt", "destination": "https://codebyced.onrender.com/ads.txt" },
+    { "source": "/share/:path*", "destination": "https://codebyced.onrender.com/share/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/admin/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/static/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

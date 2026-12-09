@@ -77,7 +77,7 @@ const HonorableMentionsPage = () => {
     "@type": "CollectionPage",
     "name": "Honorable Mentions | Cedrick Carter",
     "description": "Recognition, awards, and acknowledgments received throughout my journey in software development and technology innovation.",
-    "url": "https://codebyced.com/honorable-mentions",
+    "url": "https://codebyced.com/mentions",
     "author": {
       "@type": "Person",
       "name": "Cedrick Carter",
@@ -121,7 +121,7 @@ const HonorableMentionsPage = () => {
         <meta property="og:title" content="Honorable Mentions | Cedrick Carter - Professional Recognition" />
         <meta property="og:description" content="Explore my professional recognition, awards, and acknowledgments in software development and technology innovation." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://codebyced.com/honorable-mentions" />
+        <meta property="og:url" content="https://codebyced.com/mentions" />
         <meta property="og:image" content="https://codebyced.com/images/mentions-header.jpg" />
         
         {/* Twitter Card Meta Tags */}
@@ -131,7 +131,7 @@ const HonorableMentionsPage = () => {
         <meta name="twitter:image" content="https://codebyced.com/images/mentions-header.jpg" />
         
         {/* Canonical URL */}
-        <link rel="canonical" href="https://codebyced.com/honorable-mentions" />
+        <link rel="canonical" href="https://codebyced.com/mentions" />
         
         {/* Structured Data */}
         <script type="application/ld+json">

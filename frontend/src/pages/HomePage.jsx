@@ -379,8 +379,8 @@ const HomePage = () => {
   return (
     <PageLayout>
       <Helmet>
-        <title>CodeByCed | Software Development & AI Solutions</title>
-        <meta name="description" content="Welcome to my digital space where I share my journey in software development, AI solutions, and innovative tech projects." />
+        <title>CodeByCed | AI Tools, No-Code Automation & Web Development</title>
+        <meta name="description" content="CodeByCed is the blog and portfolio of developer Cedrick Carter: practical guides on AI tools, no-code automation, and web development for creators and small businesses." />
         {/* Optional: add structured data */}
         <script type="application/ld+json">
           {JSON.stringify(homepageStructuredData)}
@@ -513,20 +513,20 @@ const HomePage = () => {
               </div>
             ) : (
               blogPosts.map(post => (
-                <div
+                <article
                   key={post._id}
-                  onClick={() => navigate(`/blog/${post._id}`)}
                   className="clickable-card backdrop-blur-sm bg-gray-900/80 rounded-xl shadow-md hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 overflow-hidden border border-gray-800 relative"
                 >
                   {/* Share Button */}
                   <div className="absolute top-2 right-2 z-10">
                     <ShareButton 
-                      url={`${window.location.origin}/share/blog/${post._id}`}
+                      url={`${window.location.origin}/share/blog/${post.slug || post._id}`}
                       title={post.title}
                       description={post.excerpt}
                       image={post.coverImage}
                     />
                   </div>
+                  <Link to={`/blog/${post.slug || post._id}`} className="block">
                   {post.coverImage && (
                     <div className="h-48 overflow-hidden">
                       <img
@@ -546,7 +546,8 @@ const HomePage = () => {
                       <span className="ml-1 transform group-hover:translate-x-1 transition-transform duration-200">→</span>
                     </span>
                   </div>
-                </div>
+                  </Link>
+                </article>
               ))
             )}
           </div>

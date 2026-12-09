@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import { getBlogPosts } from '../services/blogService';
@@ -7,7 +7,6 @@ import ShareButton from '../components/ShareButton';
 import { CardSkeletonGrid } from '../components/Skeleton';
 
 const BlogPage = () => {
-  const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,9 +26,7 @@ const BlogPage = () => {
     const fetchPosts = async () => {
       setIsLoading(true);
       try {
-        console.log('Fetching blog posts...');
         const result = await getBlogPosts(1, 100); // Increased limit to show more posts
-        console.log('Blog API response:', result);
         
         if (!result.success) {
           throw new Error(result.error || 'Failed to fetch blog posts');
@@ -40,24 +37,11 @@ const BlogPage = () => {
           throw new Error('Invalid response format from API');
         }
         
-        // Log all posts before filtering
-        console.log('All posts before filtering:', result.data);
-        
-        // Check if any post has hub1.png as coverImage
-        const hub1Post = result.data.find(post => post.coverImage && post.coverImage.includes('hub1.png'));
-        if (hub1Post) {
-          console.log('Found post with hub1.png:', hub1Post);
-          console.log('Is it published?', hub1Post.published);
-        } else {
-          console.log('No post found with hub1.png as coverImage');
-        }
-        
         // Filter for published posts and sort by date
         const filteredPosts = result.data
           .filter(post => post.published === true)
           .sort((a, b) => new Date(b.date) - new Date(a.date));
         
-        console.log('Filtered and sorted posts:', filteredPosts);
         setPosts(filteredPosts);
         setError(null);
       } catch (err) {
@@ -106,20 +90,20 @@ const BlogPage = () => {
       "description": post.excerpt,
       "datePublished": post.date,
       "dateModified": post.date,
-      "image": post.coverImage,
+      "image": post.coverImage || undefined,
       "author": {
         "@type": "Person",
         "name": "Cedrick Carter"
       },
       "keywords": post.tags || [],
-      "url": `https://codebyced.com/blog/${post._id}`
+      "url": `https://codebyced.com/blog/${post.slug || post._id}`
     }))
   };
 
   return (
     <PageLayout>
       <Helmet>
-        <title>Blog | Cedrick Carter - Technology & Development Insights</title>
+        <title>Blog | CodeByCed - AI, Automation & Development Guides</title>
         <meta name="description" content="Explore insights on technology and development, focusing on business automation, API integration, and AI solutions. Stay updated with the latest trends and best practices." />
         <meta name="keywords" content="technology blog, development insights, business automation, API integration, AI solutions, low-code development, workflow optimization, digital transformation, conversational AI" />
         
@@ -128,13 +112,13 @@ const BlogPage = () => {
         <meta property="og:description" content="Explore insights on technology and development, focusing on business automation, API integration, and AI solutions." />
         <meta property="og:type" content="blog" />
         <meta property="og:url" content="https://codebyced.com/blog" />
-        <meta property="og:image" content="https://codebyced.com/images/blog-header.jpg" />
+        <meta property="og:image" content="https://codebyced.com/automation_header.png" />
         
         {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Blog | Cedrick Carter - Technology & Development Insights" />
         <meta name="twitter:description" content="Explore insights on technology and development, focusing on business automation, API integration, and AI solutions." />
-        <meta name="twitter:image" content="https://codebyced.com/images/blog-header.jpg" />
+        <meta name="twitter:image" content="https://codebyced.com/automation_header.png" />
         
         {/* Canonical URL */}
         <link rel="canonical" href="https://codebyced.com/blog" />
@@ -174,25 +158,26 @@ const BlogPage = () => {
         ) : (
           <div className="grid md:grid-cols-2 gap-8">
             {posts.map(post => (
-              <div
+              <article
                 key={post._id}
-                onClick={() => navigate(`/blog/${post._id}`)}
                 className="clickable-card backdrop-blur-sm bg-gray-900/80 rounded-xl shadow-md hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 overflow-hidden border border-gray-800 relative group"
               >
                 {/* Share Button */}
                 <div className="absolute top-2 right-2 z-10">
                   <ShareButton
-                    url={`https://codebyced.com/blog/${post._id}`}
+                    url={`https://codebyced.com/share/blog/${post.slug || post._id}`}
                     title={post.title}
                     description={post.excerpt}
                     image={post.coverImage}
                   />
                 </div>
+                <Link to={`/blog/${post.slug || post._id}`} className="block">
                 {post.coverImage && (
                   <div className="h-48 overflow-hidden">
-                    <img 
-                      src={post.coverImage} 
+                    <img
+                      src={post.coverImage}
                       alt={post.title}
+                      loading="lazy"
                       className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500"
                     />
                   </div>
@@ -206,7 +191,8 @@ const BlogPage = () => {
                     <span className="ml-1 transform group-hover:translate-x-1 transition-transform duration-200">→</span>
                   </span>
                 </div>
-              </div>
+                </Link>
+              </article>
             ))}
           </div>
         )}

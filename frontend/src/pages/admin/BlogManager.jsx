@@ -5,7 +5,7 @@ import Button from '../../components/Button';
 import { apiRequest } from '../../hooks/useApi';
 import { getApiUrl } from '../../utils/api';
 
-const emptyPost = { title: '', excerpt: '', content: '', tags: '', coverImage: '', published: true };
+const emptyPost = { title: '', slug: '', excerpt: '', content: '', tags: '', coverImage: '', published: true };
 
 const BlogManager = () => {
   const navigate = useNavigate();
@@ -62,6 +62,7 @@ const BlogManager = () => {
     setEditing(post._id);
     setForm({
       title: post.title,
+      slug: post.slug || '',
       excerpt: post.excerpt || '',
       content: post.content,
       tags: (post.tags || []).join(', '),
@@ -96,6 +97,14 @@ const BlogManager = () => {
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Title</label>
               <input name="title" value={form.title} onChange={handleChange} className="w-full px-4 py-3 bg-gray-800/60 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">URL slug</label>
+              <div className="flex items-center rounded-lg bg-gray-800/60 border border-gray-700 focus-within:ring-2 focus-within:ring-blue-500">
+                <span className="pl-4 text-gray-500 text-sm whitespace-nowrap">codebyced.com/blog/</span>
+                <input name="slug" value={form.slug} onChange={handleChange} placeholder="auto-generated-from-title" className="w-full px-2 py-3 bg-transparent text-white focus:outline-none" />
+              </div>
+              <p className="text-xs text-gray-500 mt-1">Leave blank to create one from the title. Changing it on a published post breaks existing links.</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Excerpt</label>
@@ -149,7 +158,12 @@ const BlogManager = () => {
               <tbody className="divide-y divide-gray-800">
                 {posts.map((post) => (
                   <tr key={post._id} className="hover:bg-gray-800/40 transition-colors">
-                    <td className="px-6 py-4 text-white font-medium">{post.title}</td>
+                    <td className="px-6 py-4 text-white font-medium">
+                      {post.title}
+                      {post.slug && (
+                        <a href={`/blog/${post.slug}`} target="_blank" rel="noreferrer" className="block text-xs text-gray-500 hover:text-cyan-400 font-normal">/blog/{post.slug}</a>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-gray-400 text-sm hidden md:table-cell">
                       {new Date(post.createdAt).toLocaleDateString()}
                     </td>

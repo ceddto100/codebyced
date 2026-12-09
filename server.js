@@ -1,22 +1,37 @@
 const express = require('express');
 const path = require('path');
 const backendApp = require('./backend/app');
+const { createSeoMiddleware } = require('./backend/seo');
 
 const app = express();
+const buildDir = path.join(__dirname, 'frontend/build');
 
-// Use backend routes (must be before serving static files)
+// Behind Render/Railway's proxy: trust X-Forwarded-* for host/protocol
+app.set('trust proxy', true);
+
+// API + /share routes (must be before serving static files)
 app.use('/', backendApp);
 
-// Serve static files from the React app
-app.use(express.static(path.join(__dirname, 'frontend/build')));
+// Per-page titles/descriptions/canonicals, pre-rendered blog HTML,
+// 301s from old /blog/<id> URLs, sitemap.xml, ads.txt and real 404s.
+app.use(createSeoMiddleware({ buildDir }));
 
-// The "catchall" handler: for any request that doesn't
-// match one of the backend routes, send back React's index.html file.
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend/build/index.html'));
+// Static assets from the React build. index:false so "/" goes through the SEO layer.
+app.use(express.static(buildDir, {
+  index: false,
+  setHeaders: (res, filePath) => {
+    if (filePath.includes(`${path.sep}static${path.sep}`)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }
+}));
+
+// Anything left (e.g. a missing asset) is a real 404
+app.use((req, res) => {
+  res.status(404).type('text/plain').send('Not found');
 });
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
-}); 
+});
