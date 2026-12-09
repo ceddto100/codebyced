@@ -25,10 +25,8 @@ const SITE_NAME = 'CodeByCed';
 const AUTHOR = 'Cedrick Carter';
 const DEFAULT_IMAGE = `${SITE_URL}/automation_header.png`;
 
-// e.g. "pub-1234567890123456" (from AdSense > Account > Account information)
-const ADSENSE_PUBLISHER_ID = (process.env.ADSENSE_PUBLISHER_ID || 'pub-2813236756414009')
-  .trim()
-  .replace(/^ca-/, '');
+// Must match frontend/public/ads.txt and the meta tag in frontend/public/index.html.
+const ADSENSE_PUBLISHER_ID = 'pub-2813236756414009';
 
 const escapeHtml = (value = '') => String(value)
   .replace(/&/g, '&amp;')
@@ -93,7 +91,6 @@ function buildHead({ title, description, canonical, image, type = 'website', jso
 }
 
 function adsenseHead() {
-  if (!ADSENSE_PUBLISHER_ID) return '';
   return [
     `<meta name="google-adsense-account" content="ca-${ADSENSE_PUBLISHER_ID}" />`,
     `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUBLISHER_ID}" crossorigin="anonymous"></script>`
@@ -147,9 +144,6 @@ function createSeoFilesRouter() {
 
   /* ---------- ads.txt ---------- */
   seoFiles.get('/ads.txt', (_req, res) => {
-    if (!ADSENSE_PUBLISHER_ID) {
-      return res.status(404).type('text/plain').send('# ads.txt: set ADSENSE_PUBLISHER_ID to publish this file\n');
-    }
     return res
       .type('text/plain')
       .send(`google.com, ${ADSENSE_PUBLISHER_ID}, DIRECT, f08c47fec0942fa0\n`);

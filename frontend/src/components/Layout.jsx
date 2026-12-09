@@ -147,7 +147,7 @@ const Layout = ({ children }) => {
         {children}
       </main>
 
-      {/* Google AdSense (only when REACT_APP_ADSENSE_PUBLISHER_ID is set) */}
+      {/* Google AdSense loader (skipped on /admin) */}
       <AdSense />
 
       {/* ElevenLabs Convai Widget */}
