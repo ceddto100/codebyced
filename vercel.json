@@ -39,10 +39,6 @@
       "destination": "https://codebyced.onrender.com/sitemap.xml"
     },
     {
-      "source": "/ads.txt",
-      "destination": "https://codebyced.onrender.com/ads.txt"
-    },
-    {
       "source": "/share/:path*",
       "destination": "https://codebyced.onrender.com/share/:path*"
     },

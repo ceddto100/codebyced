@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-// Loads the Google AdSense script (Auto ads) when REACT_APP_ADSENSE_PUBLISHER_ID
-// is set at build time, e.g. "pub-1234567890123456". Never on admin pages.
-const PUBLISHER_ID = (process.env.REACT_APP_ADSENSE_PUBLISHER_ID || '').trim().replace(/^ca-/, '');
+// Loads the Google AdSense script (Auto ads). Never on admin pages.
+// Must match frontend/public/ads.txt and the google-adsense-account meta tag in
+// frontend/public/index.html. Change all three together.
+const PUBLISHER_ID = 'pub-2813236756414009';
 const SCRIPT_ID = 'adsbygoogle-js';
 
 const AdSense = () => {
