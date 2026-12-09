@@ -79,7 +79,17 @@ app.use(express.urlencoded({ extended: true }));
 /* ---------- MongoDB ---------- */
 const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/codebyceddb';
 mongoose.connect(mongoUri)
-  .then(() => console.log('Connected to MongoDB'))
+  .then(async () => {
+    console.log('Connected to MongoDB');
+    // Give legacy blog posts readable URLs (/blog/my-post-title) — safe to run every boot
+    try {
+      const Blog = require('./models/Blog');
+      const count = await Blog.backfillSlugs();
+      if (count) console.log(`Generated slugs for ${count} blog post(s)`);
+    } catch (err) {
+      console.error('Slug backfill failed:', err.message);
+    }
+  })
   .catch(err => console.error('MongoDB connection error:', err));
 
 /* ---------- Auth routes (public) ---------- */

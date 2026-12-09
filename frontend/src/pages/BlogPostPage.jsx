@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getBlogPost } from '../services/blogService';
 import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
@@ -7,7 +7,8 @@ import ShareButton from '../components/ShareButton';
 import PostContent from '../components/PostContent';
 
 const BlogPostPage = () => {
-  const { id } = useParams();
+  const { slug: slugParam } = useParams();
+  const navigate = useNavigate();
   const [post, setPost] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,11 +28,8 @@ const BlogPostPage = () => {
     const fetchBlogPost = async () => {
       setIsLoading(true);
       try {
-        const response = await getBlogPost(id);
-        
-        // Debug logs
-        console.log('Raw API response:', response);
-        
+        const response = await getBlogPost(slugParam);
+
         // Ensure we have valid post data
         if (!response || !response.data) {
           throw new Error('Invalid response format from API');
@@ -55,13 +53,12 @@ const BlogPostPage = () => {
             ? trimmedCoverImage
             : `/${trimmedCoverImage}`;
         };
-        
-        // Debug logs
-        console.log('Post data before sanitization:', postData);
-        console.log('Cover image before sanitization:', postData.coverImage);
-        
+ 
         const sanitizedPost = {
           _id: String(postData._id || ''),
+          slug: String(postData.slug || postData._id || ''),
+          author: String(postData.author || 'Cedrick Carter'),
+          updatedAt: postData.updatedAt || postData.date,
           title: String(postData.title || ''),
           content: typeof postData.content === 'string' ? postData.content : 
                   typeof postData.content === 'object' ? JSON.stringify(postData.content) : '',
@@ -70,11 +67,12 @@ const BlogPostPage = () => {
           tags: Array.isArray(postData.tags) ? postData.tags.map(tag => String(tag)) : [],
           coverImage: normalizeCoverImage(postData.coverImage)
         };
-        
-        // Debug logs
-        console.log('Sanitized post:', sanitizedPost);
-        console.log('Cover image after sanitization:', sanitizedPost.coverImage);
-        
+
+        // Old links used the database id; swap the address bar to the readable slug.
+        if (sanitizedPost.slug && sanitizedPost.slug !== slugParam) {
+          navigate(`/blog/${sanitizedPost.slug}`, { replace: true });
+        }
+
         setPost(sanitizedPost);
         setError(null);
         
@@ -82,18 +80,20 @@ const BlogPostPage = () => {
         window.scrollTo(0, 0);
       } catch (err) {
         console.error('Error fetching blog post:', err);
-        setError('Failed to load blog post. Please try again later.');
+        setError(String(err?.message || '').includes('404')
+          ? 'Sorry, this article could not be found. It may have been moved or removed.'
+          : 'Failed to load blog post. Please try again later.');
       } finally {
         setIsLoading(false);
       }
     };
 
-    if (id) {
+    if (slugParam) {
       fetchBlogPost();
     }
-    
+
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [id]);
+  }, [slugParam, navigate]);
 
   // Format date to a more readable format
   const formatDate = (dateString) => {
@@ -106,20 +106,38 @@ const BlogPostPage = () => {
     }
   };
 
-  const postUrl = `https://codebyced.com/blog/${id}`;
-  const shareUrl = `https://codebyced.com/share/blog/${id}`;
+  const urlKey = post?.slug || slugParam;
+  const postUrl = `https://codebyced.com/blog/${urlKey}`;
+  const shareUrl = `https://codebyced.com/share/blog/${urlKey}`;
   const ogImage = post?.coverImage
     ? post.coverImage.startsWith('http')
       ? post.coverImage
       : `https://codebyced.com${post.coverImage}`
-    : 'https://codebyced.com/images/blog-header.jpg';
+    : 'https://codebyced.com/automation_header.png';
+
+  const articleStructuredData = post && {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    image: ogImage,
+    datePublished: new Date(post.date).toISOString(),
+    dateModified: new Date(post.updatedAt || post.date).toISOString(),
+    author: { '@type': 'Person', name: post.author, url: 'https://codebyced.com/about' },
+    publisher: { '@type': 'Organization', name: 'CodeByCed', url: 'https://codebyced.com' },
+    mainEntityOfPage: postUrl,
+    keywords: post.tags.join(', ')
+  };
 
   return (
     <PageLayout>
       <Helmet>
         {/* Primary meta */}
         <title>{post ? `${post.title} | CodeByCed` : 'Blog | CodeByCed'}</title>
+        {error && <meta name="robots" content="noindex" />}
         <meta name="description" content={post?.excerpt || 'Read the latest posts on CodeByCed.'} />
+        <link rel="canonical" href={postUrl} />
+        {post && <meta name="author" content={post.author} />}
 
         {/* Open Graph */}
         <meta property="og:type" content="article" />
@@ -142,9 +160,18 @@ const BlogPostPage = () => {
         <meta name="twitter:title" content={post?.title || 'CodeByCed Blog'} />
         <meta name="twitter:description" content={post?.excerpt || 'Read the latest posts on CodeByCed.'} />
         <meta name="twitter:image" content={ogImage} />
+
+        {articleStructuredData && (
+          <script type="application/ld+json">{JSON.stringify(articleStructuredData)}</script>
+        )}
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-4 py-8">
+        <nav aria-label="Breadcrumb" className="text-sm text-gray-400 mb-6">
+          <Link to="/" className="hover:text-white">Home</Link>
+          <span className="mx-2">›</span>
+          <Link to="/blog" className="hover:text-white">Blog</Link>
+        </nav>
         {/* Scroll Progress Bar */}
         <div className="fixed top-0 left-0 w-full h-1 z-50">
           <div 
@@ -172,6 +199,7 @@ const BlogPostPage = () => {
                 <img 
                   src={post.coverImage} 
                   alt={post.title}
+                  fetchpriority="high"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -182,8 +210,12 @@ const BlogPostPage = () => {
               <div className="flex justify-between items-start">
                 <div>
                   <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-100">{post.title}</h1>
-                  <div className="flex items-center text-gray-400">
-                    <span className="mr-4">{formatDate(post.date)}</span>
+                  <div className="flex flex-wrap items-center text-gray-400">
+                    <span className="mr-2">
+                      By <Link to="/about" className="text-blue-400 hover:text-blue-300">{post.author}</Link>
+                    </span>
+                    <span className="mx-2">•</span>
+                    <time className="mr-4" dateTime={new Date(post.date).toISOString()}>{formatDate(post.date)}</time>
                     {post.readTime && (
                       <>
                         <span className="mx-2">•</span>
@@ -216,6 +248,11 @@ const BlogPostPage = () => {
 
             <div className="prose prose-lg prose-invert max-w-none">
               <PostContent post={post} />
+            </div>
+
+            <div className="mt-12 pt-8 border-t border-gray-800 flex flex-wrap justify-between gap-4">
+              <Link to="/blog" className="text-blue-400 hover:text-blue-300">← More articles</Link>
+              <Link to="/contact" className="text-blue-400 hover:text-blue-300">Questions or corrections? Contact us</Link>
             </div>
 
             {post.references && post.references.length > 0 && (

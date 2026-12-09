@@ -18,6 +18,12 @@ import AppSoftwareDevPage from './pages/AppSoftwareDevPage';
 import TechnicalConsultingPage from './pages/TechnicalConsultingPage';
 import SEOBoostPage from './pages/SEOBoostPage';
 import AutomationsPage from './pages/AutomationsPage';
+import AboutPage from './pages/legal/AboutPage';
+import ContactPage from './pages/legal/ContactPage';
+import PrivacyPolicyPage from './pages/legal/PrivacyPolicyPage';
+import TermsPage from './pages/legal/TermsPage';
+import DisclaimerPage from './pages/legal/DisclaimerPage';
+import NotFoundPage from './pages/legal/NotFoundPage';
 
 // Admin pages
 import AdminLogin from './pages/admin/Login';
@@ -39,7 +45,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/blog" element={<BlogPage />} />
-          <Route path="/blog/:id" element={<BlogPostPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/resume" element={<ResumePage />} />
           <Route path="/ideas" element={<IdeasPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
@@ -61,11 +67,18 @@ function App() {
           <Route path="/services/app-development" element={<AppSoftwareDevPage />} />
           <Route path="/services/apps" element={<Navigate to="/services/app-development" replace />} />
 
-          {/* (Optional) 404 */}
-          {/* <Route path="*" element={<NotFoundPage />} /> */}
           <Route path="/services/technical-consulting" element={<TechnicalConsultingPage />} />
-            <Route path="/services/seo-boost" element={<SEOBoostPage />} />
+          <Route path="/services/seo-boost" element={<SEOBoostPage />} />
           <Route path="/automations" element={<AutomationsPage />} />
+
+          {/* Site information (required for AdSense approval) */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/disclaimer" element={<DisclaimerPage />} />
+          <Route path="/honorable-mentions" element={<Navigate to="/mentions" replace />} />
 
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -78,6 +91,9 @@ function App() {
           <Route path="/admin/tools" element={<ToolsManager />} />
           <Route path="/admin/honors" element={<HonorsManager />} />
           <Route path="/admin/automations" element={<AutomationsManager />} />
+
+          {/* 404 */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
     </Router>

@@ -1,6 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const Blog = require('../models/Blog');
+const { slugify, isObjectId } = require('../utils/slugify');
+
+// Accepts either a readable slug ("my-first-post") or a legacy Mongo id.
+const findByIdOrSlug = (idOrSlug) => (
+  isObjectId(idOrSlug)
+    ? Blog.findById(idOrSlug)
+    : Blog.findOne({ slug: String(idOrSlug).toLowerCase() })
+);
 
 // GET all blog posts
 router.get('/', async (req, res) => {
@@ -51,10 +59,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET a single blog post
+// GET a single blog post (by slug or legacy id)
 router.get('/:id', async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await findByIdOrSlug(req.params.id);
     
     if (!blog) {
       return res.status(404).json({
@@ -93,11 +101,24 @@ router.post('/', async (req, res) => {
 });
 
 // PUT (update) a blog post
+// Slugs stay stable when the title changes (so links never break); they only
+// change when the author explicitly edits the slug field.
 router.put('/:id', async (req, res) => {
   try {
+    const update = { ...req.body };
+    delete update._id;
+    if (Object.prototype.hasOwnProperty.call(update, 'slug')) {
+      const requested = slugify(update.slug);
+      if (requested) {
+        update.slug = await Blog.generateUniqueSlug(requested, req.params.id);
+      } else {
+        delete update.slug;
+      }
+    }
+
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      update,
       { new: true, runValidators: true }
     );
     
@@ -106,6 +127,11 @@ router.put('/:id', async (req, res) => {
         success: false,
         error: 'Blog post not found'
       });
+    }
+
+    if (!blog.slug) {
+      blog.slug = await Blog.generateUniqueSlug(blog.title, blog._id);
+      await Blog.updateOne({ _id: blog._id }, { $set: { slug: blog.slug } });
     }
     
     res.status(200).json({

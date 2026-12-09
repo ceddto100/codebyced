@@ -1,10 +1,11 @@
 const express = require('express');
 const Blog = require('../models/Blog');
+const { isObjectId } = require('../utils/slugify');
 
 const router = express.Router();
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://codebyced.com').replace(/\/$/, '');
-const DEFAULT_IMAGE = `${SITE_URL}/images/blog-header.jpg`;
+const DEFAULT_IMAGE = `${SITE_URL}/automation_header.png`;
 
 const escapeHtml = (value = '') => value
   .replace(/&/g, '&amp;')
@@ -28,14 +29,17 @@ const toAbsoluteImageUrl = (coverImage) => {
 
 router.get('/blog/:id', async (req, res) => {
   try {
-    const post = await Blog.findById(req.params.id).select('title excerpt coverImage date');
+    const key = req.params.id;
+    const query = isObjectId(key) ? Blog.findById(key) : Blog.findOne({ slug: key.toLowerCase() });
+    const post = await query.select('title slug excerpt coverImage date');
 
     if (!post) {
       return res.status(404).send('Blog post not found');
     }
 
-    const blogUrl = `${SITE_URL}/blog/${post._id}`;
-    const shareUrl = `${SITE_URL}/share/blog/${post._id}`;
+    const pathKey = post.slug || post._id;
+    const blogUrl = `${SITE_URL}/blog/${pathKey}`;
+    const shareUrl = `${SITE_URL}/share/blog/${pathKey}`;
     const title = post.title || 'CodeByCed Blog';
     const excerpt = post.excerpt || 'Read the latest posts on CodeByCed.';
     const image = toAbsoluteImageUrl(post.coverImage);
@@ -46,6 +50,7 @@ router.get('/blog/:id', async (req, res) => {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="robots" content="noindex, follow" />
   <title>${escapeHtml(title)} | CodeByCed</title>
   <meta name="description" content="${escapeHtml(excerpt)}" />
   <link rel="canonical" href="${blogUrl}" />

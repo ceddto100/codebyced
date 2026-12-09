@@ -28,8 +28,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "generate:sitemap": "node ./scripts/generate-sitemap-from-app.mjs",
-    "build": "CI=false npm run generate:sitemap && react-scripts build",
+    "build": "CI=false react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -54,7 +53,6 @@
   "devDependencies": {
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.31",
-    "sitemap": "^8.0.0",
     "tailwindcss": "^3.3.5"
   }
 }
