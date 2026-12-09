@@ -11,7 +11,7 @@
 //     (React replaces it as soon as it loads)
 //   * 301-redirects old /blog/<mongo-id> URLs to /blog/<readable-slug>
 //   * returns real 404 status codes for unknown URLs
-//   * serves a live sitemap.xml and ads.txt
+//   * serves a live sitemap.xml and ads.txt (createSeoFilesRouter)
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
@@ -140,45 +140,13 @@ const FOOTER_LINKS = `
   <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a>
 </footer>`;
 
-function createSeoMiddleware({ buildDir }) {
-  const router = express.Router();
-  const indexPath = path.join(buildDir, 'index.html');
-  let templateCache = null;
-
-  const getTemplate = () => {
-    if (templateCache && process.env.NODE_ENV === 'production') return templateCache;
-    templateCache = fs.readFileSync(indexPath, 'utf8');
-    return templateCache;
-  };
-
-  const sendPage = (res, { status = 200, head, body = '', ads = status === 200 }) => {
-    let html;
-    try {
-      html = getTemplate();
-    } catch (err) {
-      return res.status(500).send('Frontend build not found. Run `npm run build`.');
-    }
-    html = html
-      .replace(/<title>[\s\S]*?<\/title>/i, '')
-      .replace(/<meta\s+name="description"[^>]*>/i, '')
-      .replace('</head>', `    ${head}\n    ${ads ? adsenseHead() : ''}\n  </head>`)
-      .replace('<div id="root"></div>', `<div id="root">${body}${body ? FOOTER_LINKS : ''}</div>`);
-    res.status(status);
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    return res.send(html);
-  };
-
-  /* ---------- Canonical host: www -> apex (301) ---------- */
-  router.use((req, res, next) => {
-    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
-    if (host === `www.${SITE_HOST}`) {
-      return res.redirect(301, `${SITE_URL}${req.originalUrl}`);
-    }
-    return next();
-  });
+// sitemap.xml and ads.txt. Mounted in backend/app.js so they work wherever the
+// API runs; codebyced.com (Vercel) proxies these paths here via frontend/vercel.json.
+function createSeoFilesRouter() {
+  const seoFiles = express.Router();
 
   /* ---------- ads.txt ---------- */
-  router.get('/ads.txt', (_req, res) => {
+  seoFiles.get('/ads.txt', (_req, res) => {
     if (!ADSENSE_PUBLISHER_ID) {
       return res.status(404).type('text/plain').send('# ads.txt: set ADSENSE_PUBLISHER_ID to publish this file\n');
     }
@@ -188,7 +156,7 @@ function createSeoMiddleware({ buildDir }) {
   });
 
   /* ---------- sitemap.xml (always up to date with published posts) ---------- */
-  router.get('/sitemap.xml', async (_req, res) => {
+  seoFiles.get('/sitemap.xml', async (_req, res) => {
     let posts = [];
     try {
       posts = await Blog.find({ published: true, slug: { $exists: true, $ne: '' } })
@@ -224,6 +192,46 @@ ${urls.map((u) => `  <url>
 </urlset>`;
     res.set('Cache-Control', 'public, max-age=3600');
     return res.type('application/xml').send(xml);
+  });
+
+  return seoFiles;
+}
+
+function createSeoMiddleware({ buildDir }) {
+  const router = express.Router();
+  const indexPath = path.join(buildDir, 'index.html');
+  let templateCache = null;
+
+  const getTemplate = () => {
+    if (templateCache && process.env.NODE_ENV === 'production') return templateCache;
+    templateCache = fs.readFileSync(indexPath, 'utf8');
+    return templateCache;
+  };
+
+  const sendPage = (res, { status = 200, head, body = '', ads = status === 200 }) => {
+    let html;
+    try {
+      html = getTemplate();
+    } catch (err) {
+      return res.status(500).send('Frontend build not found. Run `npm run build`.');
+    }
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, '')
+      .replace(/<meta\s+name="description"[^>]*>/i, '')
+      .replace('</head>', `    ${head}\n    ${ads ? adsenseHead() : ''}\n  </head>`)
+      .replace('<div id="root"></div>', `<div id="root">${body}${body ? FOOTER_LINKS : ''}</div>`);
+    res.status(status);
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    return res.send(html);
+  };
+
+  /* ---------- Canonical host: www -> apex (301) ---------- */
+  router.use((req, res, next) => {
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+    if (host === `www.${SITE_HOST}`) {
+      return res.redirect(301, `${SITE_URL}${req.originalUrl}`);
+    }
+    return next();
   });
 
   /* ---------- Blog post: /blog/:slug ---------- */
@@ -360,4 +368,4 @@ ${urls.map((u) => `  <url>
   return router;
 }
 
-module.exports = { createSeoMiddleware };
+module.exports = { createSeoMiddleware, createSeoFilesRouter };

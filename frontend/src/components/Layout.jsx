@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import ElevenLabsConvai from './ElevenLabsConvai';
+import AdSense from './AdSense';
 
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -145,6 +146,9 @@ const Layout = ({ children }) => {
       <main className="pt-16">
         {children}
       </main>
+
+      {/* Google AdSense (only when REACT_APP_ADSENSE_PUBLISHER_ID is set) */}
+      <AdSense />
 
       {/* ElevenLabs Convai Widget */}
       <ElevenLabsConvai />

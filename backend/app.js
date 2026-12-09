@@ -20,6 +20,7 @@ const honorsRoutes = require('./routes/honorsRoutes');
 const servicesRoutes = require('./routes/servicesRoutes');
 const automationsRoutes = require('./routes/automationsRoutes');
 const shareRoutes = require('./routes/shareRoutes');
+const { createSeoFilesRouter } = require('./seo');
 
 const app = express();
 
@@ -113,6 +114,7 @@ app.use('/api/honors', honorsRoutes);
 app.use('/api/services', servicesRoutes);
 app.use('/api/automations', automationsRoutes);
 app.use('/share', shareRoutes);
+app.use(createSeoFilesRouter()); // /sitemap.xml and /ads.txt
 app.use('/api', searchRoutes);
 
 /* ---------- Health ---------- */
