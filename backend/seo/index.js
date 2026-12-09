@@ -26,7 +26,7 @@ const AUTHOR = 'Cedrick Carter';
 const DEFAULT_IMAGE = `${SITE_URL}/automation_header.png`;
 
 // e.g. "pub-1234567890123456" (from AdSense > Account > Account information)
-const ADSENSE_PUBLISHER_ID = (process.env.ADSENSE_PUBLISHER_ID || '')
+const ADSENSE_PUBLISHER_ID = (process.env.ADSENSE_PUBLISHER_ID || 'pub-2813236756414009')
   .trim()
   .replace(/^ca-/, '');
 
