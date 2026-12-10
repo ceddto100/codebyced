@@ -9,6 +9,7 @@ dotenv.config();
 const searchRoutes = require('./routes/searchRoutes');
 const authRoutes = require('./routes/authRoutes');
 const auth = require('./middleware/auth');
+const { isBlogAutomationRequest } = require('./middleware/blogAutomation');
 const errorHandler = require('./middleware/errorHandler');
 
 const blogRoutes = require('./routes/blogRoutes');
@@ -101,6 +102,8 @@ const publicWritePaths = ['/api/auth/', '/api/search', '/api/elevenlabs-webhook'
 app.use('/api', (req, res, next) => {
   if (req.method === 'GET') return next();
   if (publicWritePaths.some(p => req.originalUrl.startsWith(p))) return next();
+  // Daily blog automation: may only create draft posts (see middleware/blogAutomation.js)
+  if (isBlogAutomationRequest(req)) return next();
   auth(req, res, next);
 });
 
