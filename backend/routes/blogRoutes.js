@@ -86,6 +86,20 @@ router.get('/:id', async (req, res) => {
 // POST a new blog post
 router.post('/', async (req, res) => {
   try {
+    // The automation may retry; never make a second copy of the same post.
+    // Without a slug, the post's slug comes from its title, so check that one.
+    const automationSlug = req.blogAutomation ? slugify(req.body.slug || req.body.title) : '';
+    if (automationSlug) {
+      const existing = await Blog.findOne({ slug: automationSlug });
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          error: 'A post with this slug already exists',
+          data: { _id: existing._id, slug: existing.slug, published: existing.published }
+        });
+      }
+    }
+
     const blog = await Blog.create(req.body);
     
     res.status(201).json({
