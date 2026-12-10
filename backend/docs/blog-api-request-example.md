@@ -95,5 +95,5 @@ environment variable may **create** a blog post (`POST /api/blog`).
 - It only works when `BLOG_AUTOMATION_KEY` is set on the server and is at least 32 characters.
 - Posts created this way are always saved as **drafts** (`published: false`); publish them from the admin.
 - Only `title`, `slug`, `excerpt`, `content`, `tags` and `coverImage` are kept. `tags` may be an array or a comma-separated string.
-- If a post with the same `slug` already exists, the API answers `409` and creates nothing, so a retried run can't make a duplicate.
+- If a post with the same `slug` (or, with no `slug` sent, the slug its `title` would get) already exists, the API answers `409` and creates nothing, so a retried run can't make a duplicate.
 - The key cannot edit, delete or publish posts, and does nothing on any other route.

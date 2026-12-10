@@ -67,6 +67,15 @@ test('returns 409 instead of a duplicate when the slug exists', async () => {
   expect(Blog.create).not.toHaveBeenCalled();
 });
 
+test('checks the title-based slug when the request sends no slug', async () => {
+  Blog.findOne.mockResolvedValue({ _id: 'old', slug: 'test-post', published: false });
+  const { slug, ...noSlug } = post;
+  const res = await request(app).post('/api/blog').set('X-Automation-Key', KEY).send(noSlug);
+  expect(Blog.findOne).toHaveBeenCalledWith({ slug: 'test-post' });
+  expect(res.status).toBe(409);
+  expect(Blog.create).not.toHaveBeenCalled();
+});
+
 test('rejects a wrong key', async () => {
   const res = await request(app).post('/api/blog').set('X-Automation-Key', 'x'.repeat(40)).send(post);
   expect(res.status).toBe(401);
