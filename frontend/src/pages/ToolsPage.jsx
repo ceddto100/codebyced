@@ -2,40 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import { getApiUrl } from '../utils/api';
-
-// Derive a logo URL: explicit logo first, otherwise the favicon of the tool's website.
-const getAutoLogo = (link) => {
-  try {
-    const { hostname } = new URL(link);
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
-  } catch {
-    return '';
-  }
-};
-
-const ToolLogo = ({ tool }) => {
-  const sources = [tool.logo, tool.image, getAutoLogo(tool.link)].filter(Boolean);
-  const [index, setIndex] = useState(0);
-  const src = sources[index];
-
-  if (!src) {
-    return (
-      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold shrink-0">
-        {tool.name?.charAt(0)?.toUpperCase() || '?'}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={`${tool.name} logo`}
-      loading="lazy"
-      onError={() => setIndex(i => (i < sources.length ? i + 1 : i))}
-      className="w-10 h-10 rounded-lg bg-white p-1 object-contain shrink-0"
-    />
-  );
-};
+import ToolLogo from '../components/ToolLogo';
 
 const ToolsPage = () => {
   const [tools, setTools] = useState([]);

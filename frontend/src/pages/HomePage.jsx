@@ -10,6 +10,7 @@ import ShareButton from '../components/ShareButton';
 import PageLayout from '../components/PageLayout';
 import CalButton from '../components/CalButton';
 import Button from '../components/Button';
+import ToolLogo from '../components/ToolLogo';
 import { TwoColumnSkeletonGrid, ListItemSkeleton, CardSkeleton } from '../components/Skeleton';
 
 
@@ -850,22 +851,11 @@ const HomePage = () => {
                 >
                   <div className="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/5 rounded-full"></div>
                   <div className="flex items-center mb-4 relative z-10">
-                    {tool.logo ? (
-                      <div className="h-14 w-14 flex-shrink-0 mr-4 rounded-full overflow-hidden shadow-md border-2 border-indigo-100">
-                        <img
-                          src={tool.logo}
-                          alt={`${tool.name} logo`}
-                          loading="lazy"
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <div className="h-14 w-14 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0 mr-4 shadow-md">
-                        <span className="text-white font-semibold text-lg">
-                          {tool.name.charAt(0)}
-                        </span>
-                      </div>
-                    )}
+                    <ToolLogo
+                      tool={tool}
+                      imgClassName="h-14 w-14 flex-shrink-0 mr-4 rounded-full bg-white p-2 object-contain shadow-md border-2 border-indigo-100"
+                      fallbackClassName="h-14 w-14 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0 mr-4 shadow-md text-white font-semibold text-lg"
+                    />
                     <div>
                       <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-400 to-indigo-400 text-transparent bg-clip-text">{tool.name}</h3>
                       {tool.category && (
