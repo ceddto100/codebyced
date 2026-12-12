@@ -56,6 +56,101 @@
       "source": "/terms-and-conditions",
       "destination": "/terms",
       "permanent": true
+    },
+    {
+      "source": "/blog/robolayout-and-the-future-of-agent-aware-3d-scene-generation-for-embodied-ai",
+      "destination": "/blog/beyond-aesthetics-how-robolayout-enables-functional-3d-environments-for-embodied",
+      "permanent": true
+    },
+    {
+      "source": "/blog/the-new-way-to-build-ai-systems-embracing-the-augmented-engineer",
+      "destination": "/blog/the-augmented-engineer-how-ai-tools-redefine-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog/the-new-way-to-build-ai-systems-becoming-an-augmented-engineer-with-codebyced",
+      "destination": "/blog/the-augmented-engineer-how-ai-tools-redefine-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog/the-new-way-to-build-ai-systems-leveraging-augmented-engineering",
+      "destination": "/blog/the-augmented-engineer-how-ai-tools-redefine-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog/the-augmented-engineer-how-ai-tools-elevate-building-ai-systems",
+      "destination": "/blog/the-augmented-engineer-how-ai-tools-redefine-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog/beyond-boolean-logic-non-commutativity-in-human-metacognition-and-its-ai-implica",
+      "destination": "/blog/operational-noncommutativity-in-metacognition-rethinking-ai-thinking-with-order",
+      "permanent": true
+    },
+    {
+      "source": "/blog/intentscore-and-action-evaluation-making-ai-desktop-agents-more-reliable",
+      "destination": "/blog/how-intentscore-improves-ai-agents-for-gui-automation",
+      "permanent": true
+    },
+    {
+      "source": "/blog/unlocking-6g-how-ai-marl-powers-reconfigurable-intelligent-surfaces-for-csi-free",
+      "destination": "/blog/6g-without-the-guesswork-ai-powered-reflector-arrays-and-the-csi-free-wireless-r",
+      "permanent": true
+    },
+    {
+      "source": "/blog/debugging-ai-agents-with-signal-based-trajectory-analysis-a-practical-guide",
+      "destination": "/blog/signals-for-smarter-ai-agents-debugging-and-improving-in-production",
+      "permanent": true
+    },
+    {
+      "source": "/blog/building-reliable-investigations-with-multi-llm-consensus-a-guardian-pipeline-ap",
+      "destination": "/blog/how-the-guardian-ai-system-transforms-missing-child-investigations",
+      "permanent": true
+    },
+    {
+      "source": "/blog/building-trustworthy-ai-agents-with-schema-gated-orchestration-balancing-flexibi",
+      "destination": "/blog/schema-gated-agents-building-trustworthy-llm-automation",
+      "permanent": true
+    },
+    {
+      "source": "/blog/beyond-games-how-reinforcement-learning-shapes-climate-adaptation-in-cities",
+      "destination": "/blog/reinforcement-learning-for-climate-resilient-urban-planning-a-practical-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/navigating-the-self-designing-ai-landscape-aligning-objectives-to-prevent-decept",
+      "destination": "/blog/navigating-ais-evolutionary-future-self-designing-systems-and-developer-implicat",
+      "permanent": true
+    },
+    {
+      "source": "/blog/beyond-confidence-scores-how-latent-posterior-factors-lpf-bring-true-uncertainty",
+      "destination": "/blog/latent-posterior-factors-lpf-building-trustworthy-ai-with-formal-guarantees",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-emotion-steering-with-e-steer-can-make-llm-agents-more-capable-and-safe",
+      "destination": "/blog/e-steer-mechanistic-emotion-steering-for-safer-more-capable-llms",
+      "permanent": true
+    },
+    {
+      "source": "/blog/prevent-alignment-drift-in-self-improving-ai-with-sahoo-a-practical-guide",
+      "destination": "/blog/beyond-accuracy-to-safety-how-sahoo-redefines-ai-alignment-for-self-improving-sy",
+      "permanent": true
+    },
+    {
+      "source": "/blog/building-trustworthy-ai-epistemic-fine-tuning-with-navya-nyaya",
+      "destination": "/blog/pramana-and-navya-nyaya-epistemic-fine-tuning-to-boost-llm-reasoning",
+      "permanent": true
+    },
+    {
+      "source": "/blog/claudes-stand-on-dod-demands-ethics-in-ai-warfare-and-the-path-forward",
+      "destination": "/blog/claudes-ethical-stand-ai-surveillance-and-the-future-of-warfare",
+      "permanent": true
+    },
+    {
+      "source": "/blog/super-wednesday-for-ai-stocks-nvidias-filing-deadline-a-fed-hike-and-broadcom-ea",
+      "destination": "/blog/fed-day-for-ai-stocks-micron-pops-nvidias-filing-deadline-and-broadcoms-big-test",
+      "permanent": true
     }
   ],
   "rewrites": [

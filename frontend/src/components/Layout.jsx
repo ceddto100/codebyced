@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import ElevenLabsConvai from './ElevenLabsConvai';
+import VoiceAgentWidget from './VoiceAgentWidget';
 import AdSense from './AdSense';
 import { APP_HUB } from '../config/apps';
 
@@ -184,8 +184,8 @@ const Layout = ({ children }) => {
       {/* Google AdSense loader (skipped on /admin) */}
       <AdSense />
 
-      {/* ElevenLabs Convai Widget */}
-      <ElevenLabsConvai />
+      {/* ElevenLabs voice agent: allowlisted routes only, loaded lazily */}
+      <VoiceAgentWidget />
     </div>
   );
 };
