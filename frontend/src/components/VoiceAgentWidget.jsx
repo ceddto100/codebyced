@@ -164,8 +164,9 @@ const VoiceAgentWidget = () => {
     el.setAttribute('variant', 'tiny');
     el.setAttribute('placement', 'bottom-right');
     el.setAttribute('default-expanded', activated ? 'true' : 'false');
-    // Keep it in its own stacking layer below the navbar / mobile menu (z-50) and modals.
-    el.style.position = 'relative';
+    // The widget's own :host styles make this element a full-viewport fixed layer
+    // (position: fixed; inset: 0; z-index: 1000) that positions everything inside it.
+    // Don't touch position; only lower z-index to stay below the navbar / mobile menu (z-50).
     el.style.zIndex = '40';
     document.body.appendChild(el);
     elementRef.current = el;
