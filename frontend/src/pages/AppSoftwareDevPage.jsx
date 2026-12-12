@@ -10,7 +10,7 @@ import CalButton from "../components/CalButton";
  * App & Software Development — Static Service Page
  * CTAs use /services/apps&plan=<starter|growth|pro>
  */
-const CAL_HANDLE = "cedrick-carter-ndeqh2";
+const CAL_HANDLE = "codebyced";
 const content = {
   hero: {
     title: "App & Software Development",

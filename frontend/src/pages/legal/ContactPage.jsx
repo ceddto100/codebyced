@@ -24,7 +24,7 @@ const ContactPage = () => (
     <h2>Book a call</h2>
     <p>
       For project inquiries you can schedule a free consultation at{' '}
-      <a href="https://cal.com/cedrick-carter-ndeqh2" target="_blank" rel="noopener noreferrer">cal.com/cedrick-carter-ndeqh2</a>.
+      <a href="https://cal.com/codebyced/secret" target="_blank" rel="noopener noreferrer">cal.com/codebyced/secret</a>.
     </p>
 
     <h2>Elsewhere</h2>

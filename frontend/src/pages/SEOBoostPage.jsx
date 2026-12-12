@@ -11,7 +11,7 @@ import CalButton from "../components/CalButton";
  * CTAs use /contact?service=seo&plan=<quick|audit|onpage|schema|starter|essential|growth|pro>
  * Highlights a card when URL has ?plan=<value>
  */
-const CAL_HANDLE = "cedrick-carter-ndeqh2";
+const CAL_HANDLE = "codebyced";
 
 // Map monthly plan → Stripe Buy Button ID (as provided)
 // 1) Essential (starter), 2) Growth, 3) Pro

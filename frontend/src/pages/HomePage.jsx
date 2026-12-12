@@ -580,7 +580,7 @@ const HomePage = () => {
     </div>
     <div className="flex gap-3 flex-wrap">
       <CalButton
-        handle="cedrick-carter-ndeqh2"
+        handle="codebyced"
         event="secret"
         label="Get a Quote"
         className="bg-brand-primary hover:bg-blue-700 hover:shadow-blue-500/40 text-white px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 font-medium"
