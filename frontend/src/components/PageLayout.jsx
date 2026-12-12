@@ -1,12 +1,14 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import NetworkBackground from './NetworkBackground';
+import { APP_HUB } from '../config/apps';
 
 const footerLinks = [
   { to: '/#services', label: 'Services' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
   { to: '/blog', label: 'Blog' },
+  { to: APP_HUB.path, label: APP_HUB.navLabel },
   { to: '/privacy-policy', label: 'Privacy Policy' },
   { to: '/terms', label: 'Terms of Use' },
   { to: '/disclaimer', label: 'Disclaimer' }

@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { getProjects } from '../services/projectsService';
 import PageLayout from '../components/PageLayout';
+import { Link } from 'react-router-dom';
 import { CardSkeletonGrid } from '../components/Skeleton';
-
-const CLAUDE_ARTIFACT_URL = "https://claude.site/public/artifacts/6358a80a-75eb-4ee0-ae85-5ebc986fe2a3/embed";
-const KELLY_APP_URL = "https://betgistics.com/";
+import AppCard from '../components/apps/AppCard';
+import { APPS, APP_HUB, appPath } from '../config/apps';
 
 const STATIC_PROJECTS = [
   {
@@ -121,22 +121,13 @@ const ProjectsPage = () => {
         }
       }))
     },
-    "hasPart": [
-      {
-        "@type": "WebApplication",
-        "name": "Kelly’s Criterion Calculator",
-        "url": KELLY_APP_URL,
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "Web"
-      },
-      {
-        "@type": "WebApplication",
-        "name": "My App Hub — Claude Artifact",
-        "url": CLAUDE_ARTIFACT_URL,
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web"
-      }
-    ]
+    "hasPart": APPS.map((app) => ({
+      "@type": "WebApplication",
+      "name": app.name,
+      "url": `https://codebyced.com${appPath(app.slug)}`,
+      "applicationCategory": app.category === 'Utility' ? 'UtilitiesApplication' : 'FinanceApplication',
+      "operatingSystem": "Web"
+    }))
   };
 
   return (
@@ -292,94 +283,26 @@ const ProjectsPage = () => {
           </motion.div>
         )}
 
-        {/* ===== My App Hub (Kelly calculator above QR embed) ===== */}
-        <section className="mt-16">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-3xl font-bold text-gray-100">My App Hub</h2>
-            <span className="text-sm text-gray-400">Live tools & gadgets</span>
+        {/* ===== App Hub (cards come from src/config/apps.js) ===== */}
+        <section className="mt-16" aria-labelledby="app-hub-heading">
+          <div className="flex flex-wrap items-end justify-between gap-2 mb-6">
+            <div>
+              <h2 id="app-hub-heading" className="text-3xl font-bold text-gray-100">App Hub</h2>
+              <p className="text-gray-400 mt-1">Free tools that run right in your browser.</p>
+            </div>
+            <Link to={APP_HUB.path} className="text-cyan-400 hover:text-cyan-300 font-medium">
+              View all apps →
+            </Link>
           </div>
-
-          {/* Kelly’s Criterion Calculator (iframe) */}
-          <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 rounded-xl overflow-hidden shadow-lg mb-8">
-            {/* Header */}
-            <div className="px-4 sm:px-6 py-4 border-b border-gray-800 flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-lg font-semibold text-gray-100">Kelly’s Criterion Calculator</span>
-                <span className="text-sm text-gray-400">
-                   AI probability estimator & bankroll management with Kelly's Criterion
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={KELLY_APP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 text-sm px-3 py-1.5 rounded-lg bg-gray-800/60 hover:bg-gray-800/90 transition-all"
-                >
-                  Open ↗
-                </a>
-              </div>
-            </div>
-
-            {/* Responsive iframe (16:9) */}
-            <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-              <iframe
-                src={KELLY_APP_URL}
-                title="Kelly’s Criterion Calculator"
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full"
-                style={{ border: 0, overflow: 'hidden' }}
-                allow="clipboard-read; clipboard-write"
-              />
-            </div>
-
-            {/* Footer / Notes */}
-            <div className="px-4 sm:px-6 py-3 border-t border-gray-800 text-gray-400 text-xs">
-               To view full screen tap open↗.
-            </div>
-          </div>
-
-          {/* QR Code Generator (existing Claude Artifact card) */}
-          <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 rounded-xl overflow-hidden shadow-lg">
-            {/* Header */}
-            <div className="px-4 sm:px-6 py-4 border-b border-gray-800 flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-lg font-semibold text-gray-100">QR Code Generator</span>
-                <span className="text-sm text-gray-400">
-                  Create a QR code that links to a URL or saves contact info directly.
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={CLAUDE_ARTIFACT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 text-sm px-3 py-1.5 rounded-lg bg-gray-800/60 hover:bg-gray-800/90 transition-all"
-                >
-                  Open ↗
-                </a>
-              </div>
-            </div>
-
-            {/* Cover Photo Fallback */}
-            <div className="relative">
-              <img
-                src="/images/qr-code.png" // replace with your uploaded image path
-                alt="QR Code Generator Cover"
-                className="w-full h-auto object-cover"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            {/* Footer / Notes */}
-            <div className="px-4 sm:px-6 py-3 border-t border-gray-800 text-gray-400 text-xs">
-              Click “Open ↗” to generate your personal QR code.
-            </div>
-          </div>
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {APPS.map((app) => (
+              <li key={app.slug}>
+                <AppCard app={app} headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
         </section>
-        {/* ===== /My App Hub ===== */}
+        {/* ===== /App Hub ===== */}
       </div>
     </PageLayout>
   );

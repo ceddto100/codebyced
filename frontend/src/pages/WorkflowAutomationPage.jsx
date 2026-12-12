@@ -349,6 +349,20 @@ const WorkflowAutomationPage = () => {
           </div>
         </motion.section>
 
+        {/* ROI calculator callout */}
+        <aside className="mb-12 rounded-xl border border-cyan-400/20 bg-gradient-to-r from-blue-900/50 to-cyan-900/30 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-white">See how much automation could save you</h2>
+            <p className="text-gray-300 mt-1">Plug in your hours and costs to estimate yearly savings, ROI and payback time.</p>
+          </div>
+          <Link
+            to="/apps/roi-calculator"
+            className="shrink-0 inline-flex items-center justify-center bg-blue-700 hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-cyan-900/30"
+          >
+            Try the ROI calculator →
+          </Link>
+        </aside>
+
         {/* Outcomes */}
         <section className="mb-12">
           <div className="relative pb-3 mb-6">
