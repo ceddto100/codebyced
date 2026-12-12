@@ -161,6 +161,7 @@ const QrCodeGeneratorPage = () => {
     } else if (tab === 'wifi') {
       const w = s.wifi;
       if (!w.ssid) errors.ssid = 'Enter the network name (SSID).';
+      else if (utf8ByteLength(w.ssid) > 32) errors.ssid = 'Network names (SSIDs) can be at most 32 bytes long.';
       if (w.security === 'WPA' && w.password.length > 0 && (w.password.length < 8 || w.password.length > 63)) {
         errors.password = 'WPA passwords are 8 to 63 characters.';
       }
