@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import ElevenLabsConvai from './ElevenLabsConvai';
 import AdSense from './AdSense';
+import { APP_HUB } from '../config/apps';
 
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -44,6 +45,7 @@ const Layout = ({ children }) => {
   };
 
   const isActive = (path) => {
+    if (path === APP_HUB.path) return location.pathname === path || location.pathname.startsWith(`${path}/`);
     return location.pathname === path;
   };
 
@@ -52,8 +54,11 @@ const Layout = ({ children }) => {
     { to: '/#services', label: 'Services' },
     { to: '/blog', label: 'Blog' },
     { to: '/projects', label: 'Projects' },
+    { to: APP_HUB.path, label: APP_HUB.navLabel },
+    { to: '/automations', label: 'Automations' },
     { to: '/tools', label: 'Tools' },
-    { to: '/automations', label: 'Automations' }
+    { to: '/about', label: 'About' },
+    { to: '/contact', label: 'Contact' }
   ];
 
   // Default canonical/og:url for every page; individual pages can override it.
@@ -76,14 +81,14 @@ const Layout = ({ children }) => {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:block">
-              <div className="ml-10 flex items-center space-x-2">
+            <div className="hidden lg:block">
+              <div className="ml-6 flex items-center space-x-1">
                 {navLinks.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
                     className={`
-                      px-4 py-2 rounded-lg text-sm font-medium
+                      px-3 py-2 rounded-lg text-sm font-medium
                       transition-all duration-300
                       ${isActive(link.to)
                         ? 'bg-brand-primary text-white shadow-lg shadow-blue-500/30'
@@ -98,11 +103,12 @@ const Layout = ({ children }) => {
             </div>
 
             {/* Mobile menu button */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <button
                 onClick={toggleMenu}
                 className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none"
-                aria-expanded="false"
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-menu"
               >
                 <span className="sr-only">Open main menu</span>
                 {/* Hamburger Icon */}
@@ -143,9 +149,9 @@ const Layout = ({ children }) => {
         </div>
 
         {/* Mobile Navigation Menu */}
-        <div className={`
+        <div id="mobile-menu" className={`
           ${isMenuOpen ? 'block animate-slide-in' : 'hidden'}
-          md:hidden absolute w-full
+          lg:hidden absolute w-full max-h-[calc(100vh-4rem)] overflow-y-auto
           bg-gray-900/95 backdrop-blur-md border-b border-gray-800/50
         `}>
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">

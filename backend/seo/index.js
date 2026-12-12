@@ -65,7 +65,7 @@ const formatDate = (d) => {
 
 const isAdminPath = (p) => p === '/admin' || p.startsWith('/admin/');
 
-function buildHead({ title, description, canonical, image, type = 'website', jsonLd = [], noindex = false, extra = '' }) {
+function buildHead({ title, description, canonical, image, type = 'website', jsonLd = [], noindex = false, robots = '', extra = '' }) {
   // data-react-helmet lets react-helmet replace these tags on the client
   // instead of duplicating them.
   const h = 'data-react-helmet="true"';
@@ -73,6 +73,7 @@ function buildHead({ title, description, canonical, image, type = 'website', jso
     `<title>${escapeHtml(title)}</title>`,
     `<meta ${h} name="description" content="${escapeHtml(description)}" />`,
     noindex ? `<meta ${h} name="robots" content="noindex, nofollow" />` : '',
+    !noindex && robots ? `<meta ${h} name="robots" content="${escapeHtml(robots)}" />` : '',
     canonical ? `<link ${h} rel="canonical" href="${escapeHtml(canonical)}" />` : '',
     `<meta ${h} property="og:site_name" content="${SITE_NAME}" />`,
     `<meta ${h} property="og:type" content="${type}" />`,
@@ -162,7 +163,7 @@ function createSeoFilesRouter() {
     }
 
     const urls = [
-      ...Object.entries(pages).map(([p, meta]) => ({
+      ...Object.entries(pages).filter(([, meta]) => meta.sitemap !== false).map(([p, meta]) => ({
         loc: `${SITE_URL}${p === '/' ? '/' : p}`,
         changefreq: meta.changefreq,
         priority: meta.priority
@@ -354,7 +355,14 @@ function createSeoMiddleware({ buildDir }) {
     }
 
     return sendPage(res, {
-      head: buildHead({ title: meta.title, description: meta.description, canonical, jsonLd }),
+      head: buildHead({
+        title: meta.title,
+        description: meta.description,
+        canonical,
+        jsonLd,
+        robots: meta.robots,
+        image: meta.image ? absoluteUrl(meta.image) : undefined
+      }),
       body
     });
   });

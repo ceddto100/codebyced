@@ -2,6 +2,8 @@
 // <title>, description and canonical tags to crawlers (Googlebot, the AdSense
 // crawler, social previews) before React loads, and to build sitemap.xml.
 // Keep it in sync with the <Route>s in frontend/src/App.js.
+// Optional per-page fields: `robots` (e.g. 'noindex, follow'), `sitemap: false`
+// (leave the page out of sitemap.xml) and `image` (Open Graph image path).
 
 const DEFAULT_DESCRIPTION = 'CodeByCed is the blog and portfolio of developer Cedrick Carter: practical guides on AI tools, no-code automation, and web development for creators and small businesses.';
 
@@ -95,6 +97,41 @@ const pages = {
     description: 'Code reviews, architecture and scalability guidance, DevOps (Git, Docker, CI/CD), and cloud deployments.',
     changefreq: 'monthly',
     priority: 0.6
+  },
+  // App Hub (frontend/src/config/apps.js). Keep titles in sync with each page's <Helmet>.
+  '/apps': {
+    title: 'Free Business & Finance Tools: QR, ROI, Interest | CodeByCed',
+    description: 'Free online tools from CodeByCed: a QR code generator, an automation ROI calculator, a compound interest calculator and a Kelly criterion calculator. No sign-up, nothing stored.',
+    changefreq: 'monthly',
+    priority: 0.7
+  },
+  '/apps/qr-code-generator': {
+    title: 'Free QR Code Generator with Logo: URL, Wi-Fi, vCard | CodeByCed',
+    description: 'Create free QR codes for links, text, contact cards, Wi-Fi and email. Pick colors and dot styles, add a logo, and download PNG or SVG. Runs in your browser; nothing is stored.',
+    image: '/images/qr-code.png',
+    changefreq: 'monthly',
+    priority: 0.7
+  },
+  '/apps/roi-calculator': {
+    title: 'Automation ROI Calculator: Hours & Money Saved | CodeByCed',
+    description: 'Free automation ROI calculator. Estimate hours saved, annual savings, first-year ROI and payback period for automating a repetitive business task.',
+    changefreq: 'monthly',
+    priority: 0.7
+  },
+  '/apps/compound-interest-calculator': {
+    title: 'Compound Interest Calculator with Contributions | CodeByCed',
+    description: 'Free compound interest calculator with weekly to annual contributions, daily to annual compounding, yearly increases, a growth chart, a year-by-year table and CSV export.',
+    changefreq: 'monthly',
+    priority: 0.7
+  },
+  '/apps/kelly-criterion-calculator': {
+    title: 'Kelly Criterion Calculator for Position Sizing | CodeByCed',
+    description: 'Free Kelly criterion calculator for bankroll and position sizing. Enter odds or average gain and loss, your win probability and bankroll to see full, half and quarter Kelly.',
+    // Remove noindex after AdSense approval (delete these two lines to index it and add it to sitemap.xml).
+    robots: 'noindex, follow',
+    sitemap: false,
+    changefreq: 'monthly',
+    priority: 0.5
   },
   '/services/seo-boost': {
     title: 'SEO Boost | CodeByCed',
