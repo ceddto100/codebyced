@@ -11,7 +11,7 @@ import CalButton from "../components/CalButton";
  * All non-subscription CTAs link out (ctaHref or ctaTo).
  * Month-to-month subscriptions keep embedded Stripe Buy Buttons.
  */
-const CAL_HANDLE = "cedrick-carter-ndeqh2";
+const CAL_HANDLE = "codebyced";
 
 // Map retainer plan → Stripe Buy Button ID you provided (unchanged)
 const BUY_BUTTONS = {

@@ -306,7 +306,7 @@ const WebDevMaintenancePage = () => {
                 c.label === "Get a Quote" ? (
                   <CalButton
                     key={c.label}
-                    handle="cedrick-carter-ndeqh2"
+                    handle="codebyced"
                     event="secret"
                     label={c.label}
                     className="bg-blue-700 hover:bg-blue-600 hover:shadow-cyan-900/30 text-white px-5 py-2.5 rounded-lg transition-all duration-300 hover:shadow-lg"
@@ -504,7 +504,7 @@ const WebDevMaintenancePage = () => {
         <section className="mb-6 text-center">
           <div className="inline-flex items-center gap-3">
             <CalButton
-              handle="cedrick-carter-ndeqh2"
+              handle="codebyced"
               event="secret"
               label="Get a Quote"
               className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow hover:shadow-md transition"

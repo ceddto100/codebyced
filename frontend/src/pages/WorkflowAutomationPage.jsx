@@ -11,7 +11,7 @@ import CalButton from "../components/CalButton";
  * Pricing is the further lowballed version.
  * CTAs use: /services/automation&plan=<starter|growth|pro>
  */
-const CAL_HANDLE = "cedrick-carter-ndeqh2";
+const CAL_HANDLE = "codebyced";
 
 // Map maintenance plan → Stripe Buy Button ID (from your message, in order)
 const BUY_BUTTONS = {

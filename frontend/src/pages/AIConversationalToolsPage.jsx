@@ -10,7 +10,7 @@ import CalButton from "../components/CalButton";
  * AI & Conversational Toolss — dStatics Service Page
  * Budget-friendly pricing. CTAs usek /services/ai&plan=<tier>.
  */
-const CAL_HANDLE = "cedrick-carter-ndeqh2";
+const CAL_HANDLE = "codebyced";
 
 // Map maintenance plan → Stripe Buy Button ID (from your message)
 const BUY_BUTTONS = {
