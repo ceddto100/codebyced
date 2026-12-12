@@ -13,8 +13,23 @@
       "permanent": true
     },
     {
+      "source": "/resume",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/resume/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/mentions",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
       "source": "/honorable-mentions",
-      "destination": "/mentions",
+      "destination": "/about",
       "permanent": true
     },
     {

@@ -20,11 +20,9 @@ const Layout = ({ children }) => {
   const navLinks = [
     { to: '/', label: 'Home' },
     { to: '/blog', label: 'Blog' },
-    { to: '/resume', label: 'Resume' },
     { to: '/ideas', label: 'Ideas' },
     { to: '/projects', label: 'Projects' },
     { to: '/tools', label: 'Tools' },
-    { to: '/mentions', label: 'Honorable Mentions' },
     { to: '/automations', label: 'Automations' }
   ];
 

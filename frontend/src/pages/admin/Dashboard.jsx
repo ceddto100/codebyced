@@ -51,11 +51,9 @@ const Dashboard = () => {
   const sections = [
     { to: '/admin/blog', label: 'Blog Manager', icon: '📝', desc: 'Create, edit, and manage blog posts' },
     { to: '/admin/projects', label: 'Project Manager', icon: '🛠', desc: 'Manage your portfolio projects' },
-    { to: '/admin/resume', label: 'Resume Manager', icon: '📄', desc: 'Update work experience entries' },
     { to: '/admin/services', label: 'Services Manager', icon: '💼', desc: 'Manage service offerings and pricing' },
     { to: '/admin/ideas', label: 'Ideas Manager', icon: '💡', desc: 'Track and manage creative ideas' },
     { to: '/admin/tools', label: 'Tools Manager', icon: '🔧', desc: 'Curate your recommended tools' },
-    { to: '/admin/honors', label: 'Honors Manager', icon: '🏆', desc: 'Manage awards and recognitions' },
     { to: '/admin/automations', label: 'Automations Manager', icon: '⚡', desc: 'Manage automation offerings' },
   ];
 

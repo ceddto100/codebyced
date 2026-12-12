@@ -38,26 +38,6 @@ const validateBlogPost = [
   handleValidationErrors
 ];
 
-// Resume validation rules
-const validateResumeEntry = [
-  body('jobTitle')
-    .trim()
-    .notEmpty().withMessage('Job title is required'),
-  
-  body('company')
-    .trim()
-    .notEmpty().withMessage('Company name is required'),
-  
-  body('startDate')
-    .notEmpty().withMessage('Start date is required')
-    .isISO8601().withMessage('Start date must be in ISO format'),
-  
-  body('description')
-    .notEmpty().withMessage('Job description is required'),
-  
-  handleValidationErrors
-];
-
 // Idea validation rules
 const validateIdea = [
   body('title')
@@ -106,19 +86,6 @@ const validateTool = [
   handleValidationErrors
 ];
 
-// Honor validation rules
-const validateHonor = [
-  body('title')
-    .trim()
-    .notEmpty().withMessage('Honor title is required'),
-  
-  body('description')
-    .trim()
-    .notEmpty().withMessage('Honor description is required'),
-  
-  handleValidationErrors
-];
-
 // ElevenLabs webhook validation using Joi
 const elevenLabsWebhookSchema = Joi.object({
   query: Joi.string().required().description('Keyword or phrase the user wants to search for.')
@@ -126,11 +93,9 @@ const elevenLabsWebhookSchema = Joi.object({
 
 module.exports = {
   validateBlogPost,
-  validateResumeEntry,
   validateIdea,
   validateProject,
   validateTool,
-  validateHonor,
   validateElevenLabsWebhook: (req, res, next) => {
     const { error } = elevenLabsWebhookSchema.validate(req.body);
     if (error) {
