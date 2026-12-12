@@ -47,7 +47,6 @@ const AboutPage = () => (
     <ul>
       <li><Link to="/blog">Blog</Link>: step-by-step guides, tutorials, and lessons learned from real builds.</li>
       <li><Link to="/tools">Tools</Link>: AI and automation tools that are worth your time.</li>
-      <li><Link to="/ideas">Ideas</Link>: concepts and experiments in software and automation.</li>
       <li><Link to="/automations">Automations</Link>: ready-made AI agents that handle complete workflows.</li>
     </ul>
 

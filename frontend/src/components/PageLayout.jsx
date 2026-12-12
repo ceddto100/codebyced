@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import NetworkBackground from './NetworkBackground';
 
 const footerLinks = [
+  { to: '/#services', label: 'Services' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
   { to: '/blog', label: 'Blog' },

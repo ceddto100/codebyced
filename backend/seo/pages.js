@@ -48,12 +48,6 @@ const pages = {
     changefreq: 'yearly',
     priority: 0.3
   },
-  '/ideas': {
-    title: 'Ideas & Concepts | CodeByCed',
-    description: 'A collection of ideas and concepts in software development, business automation, and technology.',
-    changefreq: 'monthly',
-    priority: 0.5
-  },
   '/projects': {
     title: 'Projects | Cedrick Carter - Software Development Portfolio',
     description: 'Portfolio of software projects including web applications, mobile apps, and automation solutions.',
@@ -117,6 +111,7 @@ const redirects = {
   '/resume': '/about',
   '/mentions': '/about',
   '/honorable-mentions': '/about',
+  '/ideas': '/blog',
   '/privacy': '/privacy-policy',
   '/terms-of-service': '/terms',
   '/terms-and-conditions': '/terms'

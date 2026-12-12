@@ -38,20 +38,6 @@ const validateBlogPost = [
   handleValidationErrors
 ];
 
-// Idea validation rules
-const validateIdea = [
-  body('title')
-    .trim()
-    .notEmpty().withMessage('Idea title is required')
-    .isLength({ max: 100 }).withMessage('Title cannot exceed 100 characters'),
-  
-  body('summary')
-    .trim()
-    .notEmpty().withMessage('Idea summary is required'),
-  
-  handleValidationErrors
-];
-
 // Project validation rules
 const validateProject = [
   body('title')
@@ -93,7 +79,6 @@ const elevenLabsWebhookSchema = Joi.object({
 
 module.exports = {
   validateBlogPost,
-  validateIdea,
   validateProject,
   validateTool,
   validateElevenLabsWebhook: (req, res, next) => {

@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { getBlogPosts } from '../services/blogService';
-import { getIdeas } from '../services/ideasService';
 import { getProjects } from '../services/projectsService';
 import { getTools } from '../services/toolsService';
 import ShareButton from '../components/ShareButton';
@@ -11,13 +10,12 @@ import PageLayout from '../components/PageLayout';
 import CalButton from '../components/CalButton';
 import Button from '../components/Button';
 import ToolLogo from '../components/ToolLogo';
-import { TwoColumnSkeletonGrid, ListItemSkeleton, CardSkeleton } from '../components/Skeleton';
+import { TwoColumnSkeletonGrid, CardSkeleton } from '../components/Skeleton';
 
 
 const HomePage = () => {
   const navigate = useNavigate();
   const [blogPosts, setBlogPosts] = useState([]);
-  const [ideas, setIdeas] = useState([]);
   const [projects, setProjects] = useState([]);
   const [tools, setTools] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,9 +40,8 @@ const HomePage = () => {
     
     const fetchData = async () => {
       try {
-        const [blogResponse, ideasResponse, projectsResponse, toolsResponse] = await Promise.all([
+        const [blogResponse, projectsResponse, toolsResponse] = await Promise.all([
           getBlogPosts(1, 2),
-          getIdeas(1, 3), // Get 3 latest ideas
           getProjects(1, 1, null, true), // Get 1 featured project
           getTools(1, 2) // Get 2 latest tools
         ]);
@@ -71,32 +68,6 @@ const HomePage = () => {
           ]);
         }
         
-        if (ideasResponse && ideasResponse.success) {
-          setIdeas(ideasResponse.data.slice(0, 3));
-        } else {
-          // Use mock ideas data if API fails
-          setIdeas([
-            {
-              id: 1,
-              title: "AI-Powered Personal Productivity Assistant",
-              summary: "An intelligent assistant that helps manage tasks and boost productivity.",
-              tags: ["AI", "Productivity"]
-            },
-            {
-              id: 2,
-              title: "Blockchain-Based Digital Identity Management",
-              summary: "Secure and decentralized identity management system using blockchain.",
-              tags: ["Blockchain", "Security"]
-            },
-            {
-              id: 3,
-              title: "Sustainable Tech Practices",
-              summary: "Implementing eco-friendly practices in software development.",
-              tags: ["Sustainability", "Development"]
-            }
-          ]);
-        }
-
         if (projectsResponse && projectsResponse.success) {
           setProjects(projectsResponse.data);
         } else {
@@ -154,27 +125,6 @@ const HomePage = () => {
             excerpt: "Deep dive into advanced JavaScript concepts every developer should know.",
             date: new Date().toISOString(),
             coverImage: "/images/therise.png"
-          }
-        ]);
-        
-        setIdeas([
-          {
-            id: 1,
-            title: "AI-Powered Personal Productivity Assistant",
-            summary: "An intelligent assistant that helps manage tasks and boost productivity.",
-            tags: ["AI", "Productivity"]
-          },
-          {
-            id: 2,
-            title: "Blockchain-Based Digital Identity Management",
-            summary: "Secure and decentralized identity management system using blockchain.",
-            tags: ["Blockchain", "Security"]
-          },
-          {
-            id: 3,
-            title: "Sustainable Tech Practices",
-            summary: "Implementing eco-friendly practices in software development.",
-            tags: ["Sustainability", "Development"]
           }
         ]);
         
@@ -347,15 +297,6 @@ const HomePage = () => {
             "url": "https://codebyced.com/projects"
           }
         },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "item": {
-            "@type": "Idea",
-            "name": "Latest Ideas",
-            "url": "https://codebyced.com/ideas"
-          }
-        }
       ]
     }
   };
@@ -687,79 +628,6 @@ const HomePage = () => {
 </section>
 
         {/* End Services Section */}
-
-        {/* Ideas Section */}
-        <section className="mb-section backdrop-blur-sm bg-gray-900/80 p-8 rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 border border-gray-800 relative overflow-hidden">
-          {/* Background Image */}
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            <img
-              src="GeoffreyHinton.webp"
-              alt="Geoffrey Hinton Background"
-              loading="lazy"
-              className="w-full h-full object-cover opacity-50"
-            />
-            {/* Overlay to ensure text readability */}
-            <div className="absolute inset-0 bg-gray-900/60"></div>
-          </div>
-
-          <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full filter blur-xl animate-float pointer-events-none" style={{ animationDuration: '15s' }}></div>
-          <div className="absolute bottom-1/4 right-1/3 w-72 h-72 bg-indigo-500/10 rounded-full filter blur-xl animate-pulse pointer-events-none" style={{ animationDuration: '20s' }}></div>
-
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 relative z-10 gap-4">
-            <div className="relative pb-3">
-              <h2 className="text-3xl font-bold text-gray-100 mb-1">Latest Ideas</h2>
-              <div className="absolute bottom-0 left-0 w-24 h-1 bg-brand-secondary rounded-full"></div>
-            </div>
-            <Button to="/ideas" variant="secondary">
-              Explore More Ideas
-            </Button>
-          </div>
-          {isLoading ? (
-            <div className="space-y-4 relative z-10">
-              {[1, 2, 3].map((i) => (
-                <ListItemSkeleton key={i} />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-red-400 p-4 rounded-xl relative z-10">
-              {error}
-            </div>
-          ) : ideas.length === 0 ? (
-            <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-yellow-400 p-4 rounded-xl relative z-10">
-              No ideas found. Check back soon for new content!
-            </div>
-          ) : (
-            <ul className="space-y-4 relative z-10">
-              {ideas.map((idea, index) => (
-                <li
-                  key={idea._id}
-                  onClick={() => navigate('/ideas')}
-                  className="clickable-card flex items-start p-4 hover:bg-gray-800/50 rounded-xl transition-all duration-300"
-                >
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white mr-4 shadow-md flex-shrink-0">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-gray-100 group-hover:text-blue-400 transition-colors duration-200">{idea.title}</h3>
-                    <p className="text-gray-100 mt-1 text-improved">{idea.summary}</p>
-                    {idea.tags && idea.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {idea.tags.map((tag, tagIndex) => (
-                          <span
-                            key={tagIndex}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-900/70 text-indigo-300 border border-indigo-700"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
 
         {/* AI Tools Section */}
         <section className="mb-section">

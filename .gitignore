@@ -43,3 +43,6 @@ coverage/
 # npm
 package-lock.json 
 node_modules
+
+# Local export of removed Ideas page content (do not commit)
+ideas-export.md

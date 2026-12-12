@@ -52,7 +52,6 @@ const Dashboard = () => {
     { to: '/admin/blog', label: 'Blog Manager', icon: '📝', desc: 'Create, edit, and manage blog posts' },
     { to: '/admin/projects', label: 'Project Manager', icon: '🛠', desc: 'Manage your portfolio projects' },
     { to: '/admin/services', label: 'Services Manager', icon: '💼', desc: 'Manage service offerings and pricing' },
-    { to: '/admin/ideas', label: 'Ideas Manager', icon: '💡', desc: 'Track and manage creative ideas' },
     { to: '/admin/tools', label: 'Tools Manager', icon: '🔧', desc: 'Curate your recommended tools' },
     { to: '/admin/automations', label: 'Automations Manager', icon: '⚡', desc: 'Manage automation offerings' },
   ];

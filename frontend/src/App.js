@@ -6,7 +6,6 @@ import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
-import IdeasPage from './pages/IdeasPage';
 import ProjectsPage from './pages/ProjectsPage';
 import ToolsPage from './pages/ToolsPage';
 import WebDevMaintenancePage from './pages/WebDevMaintenancePage';
@@ -29,7 +28,6 @@ import AdminDashboard from './pages/admin/Dashboard';
 import BlogManager from './pages/admin/BlogManager';
 import ProjectManager from './pages/admin/ProjectManager';
 import ServicesManager from './pages/admin/ServicesManager';
-import IdeasManager from './pages/admin/IdeasManager';
 import ToolsManager from './pages/admin/ToolsManager';
 import AutomationsManager from './pages/admin/AutomationsManager';
 
@@ -42,7 +40,6 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
-          <Route path="/ideas" element={<IdeasPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/tools" element={<ToolsPage />} />
 
@@ -79,7 +76,6 @@ function App() {
           <Route path="/admin/blog" element={<BlogManager />} />
           <Route path="/admin/projects" element={<ProjectManager />} />
           <Route path="/admin/services" element={<ServicesManager />} />
-          <Route path="/admin/ideas" element={<IdeasManager />} />
           <Route path="/admin/tools" element={<ToolsManager />} />
           <Route path="/admin/automations" element={<AutomationsManager />} />
 
