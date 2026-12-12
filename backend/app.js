@@ -13,11 +13,8 @@ const { isBlogAutomationRequest } = require('./middleware/blogAutomation');
 const errorHandler = require('./middleware/errorHandler');
 
 const blogRoutes = require('./routes/blogRoutes');
-const resumeRoutes = require('./routes/resumeRoutes');
-const ideasRoutes = require('./routes/ideasRoutes');
 const projectsRoutes = require('./routes/projectsRoutes');
 const toolsRoutes = require('./routes/toolsRoutes');
-const honorsRoutes = require('./routes/honorsRoutes');
 const servicesRoutes = require('./routes/servicesRoutes');
 const automationsRoutes = require('./routes/automationsRoutes');
 const shareRoutes = require('./routes/shareRoutes');
@@ -109,11 +106,8 @@ app.use('/api', (req, res, next) => {
 
 /* ---------- Routes ---------- */
 app.use('/api/blog', blogRoutes);
-app.use('/api/resume', resumeRoutes);
-app.use('/api/ideas', ideasRoutes);
 app.use('/api/projects', projectsRoutes);
 app.use('/api/tools', toolsRoutes);
-app.use('/api/honors', honorsRoutes);
 app.use('/api/services', servicesRoutes);
 app.use('/api/automations', automationsRoutes);
 app.use('/share', shareRoutes);

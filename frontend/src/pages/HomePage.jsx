@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { getBlogPosts } from '../services/blogService';
-import { getIdeas } from '../services/ideasService';
 import { getProjects } from '../services/projectsService';
 import { getTools } from '../services/toolsService';
 import ShareButton from '../components/ShareButton';
@@ -11,13 +10,12 @@ import PageLayout from '../components/PageLayout';
 import CalButton from '../components/CalButton';
 import Button from '../components/Button';
 import ToolLogo from '../components/ToolLogo';
-import { TwoColumnSkeletonGrid, ListItemSkeleton, CardSkeleton } from '../components/Skeleton';
+import { TwoColumnSkeletonGrid, CardSkeleton } from '../components/Skeleton';
 
 
 const HomePage = () => {
   const navigate = useNavigate();
   const [blogPosts, setBlogPosts] = useState([]);
-  const [ideas, setIdeas] = useState([]);
   const [projects, setProjects] = useState([]);
   const [tools, setTools] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,9 +40,8 @@ const HomePage = () => {
     
     const fetchData = async () => {
       try {
-        const [blogResponse, ideasResponse, projectsResponse, toolsResponse] = await Promise.all([
+        const [blogResponse, projectsResponse, toolsResponse] = await Promise.all([
           getBlogPosts(1, 2),
-          getIdeas(1, 3), // Get 3 latest ideas
           getProjects(1, 1, null, true), // Get 1 featured project
           getTools(1, 2) // Get 2 latest tools
         ]);
@@ -71,32 +68,6 @@ const HomePage = () => {
           ]);
         }
         
-        if (ideasResponse && ideasResponse.success) {
-          setIdeas(ideasResponse.data.slice(0, 3));
-        } else {
-          // Use mock ideas data if API fails
-          setIdeas([
-            {
-              id: 1,
-              title: "AI-Powered Personal Productivity Assistant",
-              summary: "An intelligent assistant that helps manage tasks and boost productivity.",
-              tags: ["AI", "Productivity"]
-            },
-            {
-              id: 2,
-              title: "Blockchain-Based Digital Identity Management",
-              summary: "Secure and decentralized identity management system using blockchain.",
-              tags: ["Blockchain", "Security"]
-            },
-            {
-              id: 3,
-              title: "Sustainable Tech Practices",
-              summary: "Implementing eco-friendly practices in software development.",
-              tags: ["Sustainability", "Development"]
-            }
-          ]);
-        }
-
         if (projectsResponse && projectsResponse.success) {
           setProjects(projectsResponse.data);
         } else {
@@ -157,27 +128,6 @@ const HomePage = () => {
           }
         ]);
         
-        setIdeas([
-          {
-            id: 1,
-            title: "AI-Powered Personal Productivity Assistant",
-            summary: "An intelligent assistant that helps manage tasks and boost productivity.",
-            tags: ["AI", "Productivity"]
-          },
-          {
-            id: 2,
-            title: "Blockchain-Based Digital Identity Management",
-            summary: "Secure and decentralized identity management system using blockchain.",
-            tags: ["Blockchain", "Security"]
-          },
-          {
-            id: 3,
-            title: "Sustainable Tech Practices",
-            summary: "Implementing eco-friendly practices in software development.",
-            tags: ["Sustainability", "Development"]
-          }
-        ]);
-        
         setProjects([
           {
             id: 1,
@@ -226,23 +176,6 @@ const HomePage = () => {
     }
   };
 
-  const resumeTeaser = {
-    title: 'Software Developer',
-    company: 'ChazzTalk Conversational AI',
-    period: '2025 - Present',
-    skills: ['Python', 'JavaScript', 'React', 'Node.js', 'AI/ML']
-  };
-
-  const honorableMentions = [
-    {
-      name: 'Tech Innovator Award',
-      year: '2024'
-    },
-    {
-      name: 'Open Source Contributor',
-      project: 'React Ecosystem'
-    }
-  ];
   const automationFeature = {
     headline: 'AI Automation Systems Built For Your Business',
     description:
@@ -364,15 +297,6 @@ const HomePage = () => {
             "url": "https://codebyced.com/projects"
           }
         },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "item": {
-            "@type": "Idea",
-            "name": "Latest Ideas",
-            "url": "https://codebyced.com/ideas"
-          }
-        }
       ]
     }
   };
@@ -705,121 +629,6 @@ const HomePage = () => {
 
         {/* End Services Section */}
 
-        {/* Resume Section */}
-        <section
-          onClick={() => navigate('/resume')}
-          className="clickable-card mb-section backdrop-blur-sm bg-gray-900/80 p-8 rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 border border-gray-800 relative overflow-hidden"
-        >
-          {/* Background Image */}
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            <img
-              src="resumecover.webp"
-              alt="Resume Background"
-              loading="lazy"
-              className="w-full h-full object-cover opacity-30"
-            />
-            {/* Overlay to ensure text readability */}
-            <div className="absolute inset-0 bg-gray-900/80"></div>
-          </div>
-
-          <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full filter blur-xl animate-float pointer-events-none" style={{ animationDuration: '15s' }}></div>
-          <div className="absolute bottom-1/4 right-1/3 w-72 h-72 bg-indigo-500/10 rounded-full filter blur-xl animate-pulse pointer-events-none" style={{ animationDuration: '20s' }}></div>
-
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 relative z-10 gap-4">
-            <div className="relative pb-3">
-              <h2 className="text-3xl font-bold text-gray-100 mb-1">Resume at a Glance</h2>
-              <div className="absolute bottom-0 left-0 w-24 h-1 bg-brand-primary rounded-full"></div>
-            </div>
-            <Button to="/resume" variant="primary">
-              View Full Resume
-            </Button>
-          </div>
-          <div className="relative z-10">
-            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-400 to-indigo-400 text-transparent bg-clip-text">{resumeTeaser.title}</h3>
-            <p className="text-gray-100 mb-2 text-improved">{resumeTeaser.company} | {resumeTeaser.period}</p>
-            <div className="flex flex-wrap gap-2 mt-4">
-              {resumeTeaser.skills.map((skill, index) => (
-                <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-900/70 text-indigo-300 border border-indigo-700 transition-all duration-200 hover:bg-indigo-800/70">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Ideas Section */}
-        <section className="mb-section backdrop-blur-sm bg-gray-900/80 p-8 rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 border border-gray-800 relative overflow-hidden">
-          {/* Background Image */}
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            <img
-              src="GeoffreyHinton.webp"
-              alt="Geoffrey Hinton Background"
-              loading="lazy"
-              className="w-full h-full object-cover opacity-50"
-            />
-            {/* Overlay to ensure text readability */}
-            <div className="absolute inset-0 bg-gray-900/60"></div>
-          </div>
-
-          <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full filter blur-xl animate-float pointer-events-none" style={{ animationDuration: '15s' }}></div>
-          <div className="absolute bottom-1/4 right-1/3 w-72 h-72 bg-indigo-500/10 rounded-full filter blur-xl animate-pulse pointer-events-none" style={{ animationDuration: '20s' }}></div>
-
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 relative z-10 gap-4">
-            <div className="relative pb-3">
-              <h2 className="text-3xl font-bold text-gray-100 mb-1">Latest Ideas</h2>
-              <div className="absolute bottom-0 left-0 w-24 h-1 bg-brand-secondary rounded-full"></div>
-            </div>
-            <Button to="/ideas" variant="secondary">
-              Explore More Ideas
-            </Button>
-          </div>
-          {isLoading ? (
-            <div className="space-y-4 relative z-10">
-              {[1, 2, 3].map((i) => (
-                <ListItemSkeleton key={i} />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-red-400 p-4 rounded-xl relative z-10">
-              {error}
-            </div>
-          ) : ideas.length === 0 ? (
-            <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-yellow-400 p-4 rounded-xl relative z-10">
-              No ideas found. Check back soon for new content!
-            </div>
-          ) : (
-            <ul className="space-y-4 relative z-10">
-              {ideas.map((idea, index) => (
-                <li
-                  key={idea._id}
-                  onClick={() => navigate('/ideas')}
-                  className="clickable-card flex items-start p-4 hover:bg-gray-800/50 rounded-xl transition-all duration-300"
-                >
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white mr-4 shadow-md flex-shrink-0">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-gray-100 group-hover:text-blue-400 transition-colors duration-200">{idea.title}</h3>
-                    <p className="text-gray-100 mt-1 text-improved">{idea.summary}</p>
-                    {idea.tags && idea.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {idea.tags.map((tag, tagIndex) => (
-                          <span
-                            key={tagIndex}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-900/70 text-indigo-300 border border-indigo-700"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {/* AI Tools Section */}
         <section className="mb-section">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
@@ -886,37 +695,6 @@ const HomePage = () => {
               ))}
             </div>
           )}
-        </section>
-
-        {/* Honorable Mentions Section */}
-        <section className="mb-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-            <div className="relative pb-3">
-              <h2 className="text-3xl font-bold text-gray-100 mb-1">Honorable Mentions</h2>
-              <div className="absolute bottom-0 left-0 w-24 h-1 bg-brand-primary rounded-full"></div>
-            </div>
-            <Button to="/mentions" variant="primary">
-              See All Mentions
-            </Button>
-          </div>
-          <div
-            onClick={() => navigate('/mentions')}
-            className="clickable-card backdrop-blur-sm bg-gray-900/80 p-8 rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-900/20 transition-all duration-300 border border-gray-800 relative overflow-hidden"
-          >
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/5 rounded-full pointer-events-none"></div>
-            <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-indigo-500/5 rounded-full pointer-events-none"></div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-              {honorableMentions.map((mention, index) => (
-                <div key={index} className="border-l-4 border-brand-primary pl-4 py-3 bg-gray-800/50 rounded-r-xl hover:bg-gray-800/70 transition-colors duration-200">
-                  <h3 className="font-semibold bg-gradient-to-r from-blue-400 to-indigo-400 text-transparent bg-clip-text">{mention.name}</h3>
-                  <p className="text-gray-100 text-sm text-improved">
-                    {mention.year ? `Year: ${mention.year}` : `Project: ${mention.project}`}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
         </section>
       </div>
     </PageLayout>

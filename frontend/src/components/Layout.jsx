@@ -1,5 +1,5 @@
 // components/Layout.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import ElevenLabsConvai from './ElevenLabsConvai';
@@ -8,6 +8,36 @@ import AdSense from './AdSense';
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+
+  // React Router doesn't scroll to #anchors (e.g. the "Services" link to /#services),
+  // so scroll once the target section has rendered.
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const id = decodeURIComponent(location.hash.slice(1));
+    let tries = 0;
+    let timer;
+    let correction;
+    const scroll = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.scrollMarginTop = '80px'; // clear the fixed 64px navbar
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Content above the anchor (e.g. API-loaded cards) can change height after
+        // the first scroll, so line up again once the page has settled.
+        correction = setTimeout(() => {
+          const top = el.getBoundingClientRect().top;
+          if (Math.abs(top - 80) > 24) el.scrollIntoView({ block: 'start' });
+        }, 1500);
+      } else if (tries++ < 20) {
+        timer = setTimeout(scroll, 100);
+      }
+    };
+    scroll();
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(correction);
+    };
+  }, [location.pathname, location.hash, location.key]);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -19,12 +49,10 @@ const Layout = ({ children }) => {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/#services', label: 'Services' },
     { to: '/blog', label: 'Blog' },
-    { to: '/resume', label: 'Resume' },
-    { to: '/ideas', label: 'Ideas' },
     { to: '/projects', label: 'Projects' },
     { to: '/tools', label: 'Tools' },
-    { to: '/mentions', label: 'Honorable Mentions' },
     { to: '/automations', label: 'Automations' }
   ];
 

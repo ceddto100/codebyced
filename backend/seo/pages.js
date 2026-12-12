@@ -48,18 +48,6 @@ const pages = {
     changefreq: 'yearly',
     priority: 0.3
   },
-  '/resume': {
-    title: 'Resume | Cedrick Carter - Software Developer & Automation Specialist',
-    description: "Cedrick Carter's professional resume: business automation, API integration, AI solutions, and low-code development.",
-    changefreq: 'monthly',
-    priority: 0.6
-  },
-  '/ideas': {
-    title: 'Ideas & Concepts | CodeByCed',
-    description: 'A collection of ideas and concepts in software development, business automation, and technology.',
-    changefreq: 'monthly',
-    priority: 0.5
-  },
   '/projects': {
     title: 'Projects | Cedrick Carter - Software Development Portfolio',
     description: 'Portfolio of software projects including web applications, mobile apps, and automation solutions.',
@@ -71,12 +59,6 @@ const pages = {
     description: 'AI tools and automation resources curated and built by CodeByCed to improve productivity.',
     changefreq: 'monthly',
     priority: 0.6
-  },
-  '/mentions': {
-    title: 'Honorable Mentions | CodeByCed',
-    description: 'Professional recognition, awards, and acknowledgments in software development and technology.',
-    changefreq: 'monthly',
-    priority: 0.4
   },
   '/automations': {
     title: 'AI Agent Employees | CodeByCed',
@@ -126,7 +108,10 @@ const pages = {
 const redirects = {
   '/services/ai': '/services/ai-conversational-tools',
   '/services/apps': '/services/app-development',
-  '/honorable-mentions': '/mentions',
+  '/resume': '/about',
+  '/mentions': '/about',
+  '/honorable-mentions': '/about',
+  '/ideas': '/blog',
   '/privacy': '/privacy-policy',
   '/terms-of-service': '/terms',
   '/terms-and-conditions': '/terms'

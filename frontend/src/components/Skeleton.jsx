@@ -66,7 +66,7 @@ export const ProjectCardSkeleton = () => {
 };
 
 /**
- * List Item Skeleton - for ideas, tools, etc.
+ * List Item Skeleton - for tools, lists, etc.
  */
 export const ListItemSkeleton = () => {
   return (
