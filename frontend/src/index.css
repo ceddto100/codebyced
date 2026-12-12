@@ -21,6 +21,16 @@
   }
 }
 
+/* ElevenLabs voice agent launcher (see components/VoiceAgentWidget.jsx) */
+.voice-agent-launcher {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Leave room under the last content (the footer) so the launcher never covers it. */
+body.has-voice-agent footer {
+  padding-bottom: calc(2rem + 4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 @layer utilities {
   /* Clickable card utility */
   .clickable-card {
