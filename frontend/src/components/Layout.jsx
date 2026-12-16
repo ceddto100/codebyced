@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import VoiceAgentWidget from './VoiceAgentWidget';
-import AdSense from './AdSense';
 import { APP_HUB } from '../config/apps';
 
 const Layout = ({ children }) => {
@@ -181,8 +180,6 @@ const Layout = ({ children }) => {
         {children}
       </main>
 
-      {/* Google AdSense loader (skipped on /admin) */}
-      <AdSense />
 
       {/* ElevenLabs voice agent: allowlisted routes only, loaded lazily */}
       <VoiceAgentWidget />
