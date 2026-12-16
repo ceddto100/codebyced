@@ -163,6 +163,18 @@
       "destination": "https://codebyced.onrender.com/share/:path*"
     },
     {
+      "source": "/blog",
+      "destination": "/api/blog-ssr"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/api/blog-ssr"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog-ssr?slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -186,5 +198,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/blog-ssr.js": {
+      "includeFiles": "frontend/build/index.html",
+      "maxDuration": 30
+    }
+  }
 }

@@ -211,6 +211,10 @@ function createSeoMiddleware({ buildDir }) {
       return res.status(500).send('Frontend build not found. Run `npm run build`.');
     }
     html = html
+      // index.html ships the AdSense tag for the Vercel-hosted site; drop it
+      // here so adsenseHead() decides per page (no ads on admin/404 pages).
+      .replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>/gi, '')
+      .replace(/<meta\s+name="google-adsense-account"[^>]*>/gi, '')
       .replace(/<title>[\s\S]*?<\/title>/i, '')
       .replace(/<meta\s+name="description"[^>]*>/i, '')
       .replace('</head>', `    ${head}\n    ${ads ? adsenseHead() : ''}\n  </head>`)
