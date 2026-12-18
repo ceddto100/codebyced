@@ -48,3 +48,6 @@ node_modules
 
 # Local export of removed Ideas page content (do not commit)
 ideas-export.md
+
+# Local backups written by backend/scripts/deleteOldBlogs.js
+backend/data/blog-backups/
