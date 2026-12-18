@@ -4,6 +4,9 @@ import PageLayout from '../../components/PageLayout';
 import Button from '../../components/Button';
 import { apiRequest } from '../../hooks/useApi';
 import { getApiUrl } from '../../utils/api';
+import Pagination from '../../components/Pagination';
+
+const PAGE_SIZE = 10;
 
 const emptyTool = { name: '', description: '', category: '', logo: '', link: '', features: '', recommended: true, order: 0 };
 
@@ -15,20 +18,27 @@ const ToolsManager = () => {
   const [form, setForm] = useState(emptyTool);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageInfo, setPageInfo] = useState({ pages: 1, total: 0 });
   const token = localStorage.getItem('admin_token');
 
   const fetchTools = useCallback(async () => {
     if (!token) { navigate('/admin/login'); return; }
     try {
-      const res = await fetch(getApiUrl('/tools'), {
+      const res = await fetch(getApiUrl(`/tools?page=${page}&limit=${PAGE_SIZE}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) { navigate('/admin/login'); return; }
       const json = await res.json();
-      setTools(json.data || []);
+      const items = json.data || [];
+      const pages = Math.max(json.pagination?.pages || 1, 1);
+      // If the current page no longer exists (e.g. last item on it was deleted), step back.
+      if (page > pages) { setPage(pages); return; }
+      setTools(items);
+      setPageInfo({ pages, total: json.total ?? items.length });
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  }, [token, navigate]);
+  }, [token, navigate, page]);
 
   useEffect(() => { fetchTools(); }, [fetchTools]);
 
@@ -166,6 +176,16 @@ const ToolsManager = () => {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={pageInfo.pages}
+            total={pageInfo.total}
+            pageSize={PAGE_SIZE}
+            itemLabel="tools"
+            onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          />
         )}
       </div>
     </PageLayout>

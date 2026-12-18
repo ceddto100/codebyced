@@ -4,6 +4,9 @@ import PageLayout from '../../components/PageLayout';
 import Button from '../../components/Button';
 import { apiRequest } from '../../hooks/useApi';
 import { getApiUrl } from '../../utils/api';
+import Pagination from '../../components/Pagination';
+
+const PAGE_SIZE = 10;
 
 const emptyAutomation = { automationId: '', name: '', description: '', makeSharedLink: '', demoAudioUrl: '', demoVideoUrl: '', stripeCheckoutLink: '' };
 
@@ -15,20 +18,27 @@ const AutomationsManager = () => {
   const [form, setForm] = useState(emptyAutomation);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageInfo, setPageInfo] = useState({ pages: 1, total: 0 });
   const token = localStorage.getItem('admin_token');
 
   const fetchAutomations = useCallback(async () => {
     if (!token) { navigate('/admin/login'); return; }
     try {
-      const res = await fetch(getApiUrl('/automations'), {
+      const res = await fetch(getApiUrl(`/automations?page=${page}&limit=${PAGE_SIZE}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) { navigate('/admin/login'); return; }
       const json = await res.json();
-      setAutomations(json.data || []);
+      const items = json.data || [];
+      const pages = Math.max(json.pagination?.pages || 1, 1);
+      // If the current page no longer exists (e.g. last item on it was deleted), step back.
+      if (page > pages) { setPage(pages); return; }
+      setAutomations(items);
+      setPageInfo({ pages, total: json.total ?? items.length });
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  }, [token, navigate]);
+  }, [token, navigate, page]);
 
   useEffect(() => { fetchAutomations(); }, [fetchAutomations]);
 
@@ -171,6 +181,16 @@ const AutomationsManager = () => {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={pageInfo.pages}
+            total={pageInfo.total}
+            pageSize={PAGE_SIZE}
+            itemLabel="automations"
+            onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          />
         )}
       </div>
     </PageLayout>

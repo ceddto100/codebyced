@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
 
     // Get blogs with pagination
     const blogs = await Blog.find(filter)
-      .sort({ date: -1 }) // Sort by date desc
+      .sort({ date: -1, _id: -1 }) // Sort by date desc (_id keeps page order stable)
       .skip(skip)
       .limit(limit);
 

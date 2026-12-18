@@ -4,6 +4,9 @@ import PageLayout from '../../components/PageLayout';
 import Button from '../../components/Button';
 import { apiRequest } from '../../hooks/useApi';
 import { getApiUrl } from '../../utils/api';
+import Pagination from '../../components/Pagination';
+
+const PAGE_SIZE = 10;
 
 const emptyService = { name: '', slug: '', summary: '', image: '', category: 'Web Development', featured: false, active: true, packagesJson: '[]', faqJson: '[]' };
 
@@ -15,17 +18,24 @@ const ServicesManager = () => {
   const [form, setForm] = useState(emptyService);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageInfo, setPageInfo] = useState({ pages: 1, total: 0 });
   const token = localStorage.getItem('admin_token');
 
   const fetchServices = useCallback(async () => {
     if (!token) { navigate('/admin/login'); return; }
     try {
-      const res = await fetch(getApiUrl('/services'));
+      const res = await fetch(getApiUrl(`/services?page=${page}&limit=${PAGE_SIZE}`));
       const json = await res.json();
-      setServices(json.data || []);
+      const items = json.data || [];
+      const pages = Math.max(json.pagination?.pages || 1, 1);
+      // If the current page no longer exists (e.g. last item on it was deleted), step back.
+      if (page > pages) { setPage(pages); return; }
+      setServices(items);
+      setPageInfo({ pages, total: json.total ?? items.length });
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  }, [token, navigate]);
+  }, [token, navigate, page]);
 
   useEffect(() => { fetchServices(); }, [fetchServices]);
 
@@ -194,6 +204,16 @@ const ServicesManager = () => {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={pageInfo.pages}
+            total={pageInfo.total}
+            pageSize={PAGE_SIZE}
+            itemLabel="services"
+            onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          />
         )}
       </div>
     </PageLayout>
