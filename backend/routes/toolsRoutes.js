@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
 
     // Get tools with pagination
     const tools = await Tool.find(filter)
-      .sort({ order: 1, name: 1 }) // Sort by order, then name
+      .sort({ order: 1, name: 1, _id: 1 }) // Sort by order, then name
       .skip(skip)
       .limit(limit);
 

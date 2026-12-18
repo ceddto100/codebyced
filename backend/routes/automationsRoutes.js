@@ -19,11 +19,20 @@ const serializeAutomation = (record) => ({
   stripeCheckoutLink: record.stripeCheckoutLink,
 });
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const records = await Automation.find({}).sort({ createdAt: -1 });
+    // Pagination is opt-in: only applied when ?page= is passed (used by the admin).
+    // Without it, every automation is returned (used by the public page).
+    const paginate = req.query.page !== undefined;
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
 
-    if (!records.length) {
+    let query = Automation.find({}).sort({ createdAt: -1, _id: -1 });
+    if (paginate) query = query.skip((page - 1) * limit).limit(limit);
+    const records = await query;
+    const total = paginate ? await Automation.countDocuments({}) : records.length;
+
+    if (!records.length && total === 0) {
       return res.status(200).json({
         success: true,
         source: 'seed',
@@ -42,6 +51,11 @@ router.get('/', async (_req, res) => {
     return res.status(200).json({
       success: true,
       source: 'database',
+      count: records.length,
+      total,
+      ...(paginate && {
+        pagination: { current: page, pages: Math.ceil(total / limit), limit },
+      }),
       data: records.map(serializeAutomation),
     });
   } catch (error) {

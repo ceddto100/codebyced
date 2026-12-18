@@ -25,7 +25,7 @@ router.get('/', async (req, res) => {
     const skip = (page - 1) * limit;
 
     const projects = await Project.find(filter)
-      .sort({ createdAt: -1 }) // Sort by creation date desc
+      .sort({ createdAt: -1, _id: -1 }) // Sort by creation date desc
       .skip(skip)
       .limit(limit);
 
