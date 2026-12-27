@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Blog = require('../models/Blog');
 const { slugify, isObjectId } = require('../utils/slugify');
+const { requestSiteDeploy } = require('../services/siteDeploy');
 
 // Accepts either a readable slug ("my-first-post") or a legacy Mongo id.
 const findByIdOrSlug = (idOrSlug) => (
@@ -101,7 +102,8 @@ router.post('/', async (req, res) => {
     }
 
     const blog = await Blog.create(req.body);
-    
+    if (blog.published) requestSiteDeploy();
+
     res.status(201).json({
       success: true,
       data: blog
@@ -130,6 +132,7 @@ router.put('/:id', async (req, res) => {
       }
     }
 
+    const before = await Blog.findById(req.params.id).select('published');
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
       update,
@@ -148,6 +151,9 @@ router.put('/:id', async (req, res) => {
       await Blog.updateOne({ _id: blog._id }, { $set: { slug: blog.slug } });
     }
     
+    // Published, edited while public, or just unpublished. Draft edits don't count.
+    if (blog.published || before?.published) requestSiteDeploy();
+
     res.status(200).json({
       success: true,
       data: blog
@@ -172,6 +178,8 @@ router.delete('/:id', async (req, res) => {
       });
     }
     
+    if (blog.published) requestSiteDeploy();
+
     res.status(200).json({
       success: true,
       data: {}
