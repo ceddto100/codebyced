@@ -25,6 +25,13 @@ export const AD_SCRIPTS = [
     src: 'https://n6wxm.com/vignette.min.js',
     attrs: { 'data-zone': '12578215' },
     routes: READING_ROUTES
+  },
+  {
+    // Appears to be an in-page push (small banner) ad
+    id: 'ad-zone-12578216',
+    src: 'https://nap5k.com/tag.min.js',
+    attrs: { 'data-zone': '12578216' },
+    routes: CONTENT_ROUTES
   }
 ];
 
