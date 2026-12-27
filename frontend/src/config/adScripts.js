@@ -9,6 +9,8 @@
 
 // Exact paths, or a prefix ending in "/*" (matches the prefix itself and anything below it).
 export const CONTENT_ROUTES = ['/blog/*', '/tools', '/apps/*'];
+// For full-screen ads: leaves out the apps, where they would interrupt someone using a tool.
+export const READING_ROUTES = ['/blog/*', '/tools'];
 
 export const AD_SCRIPTS = [
   {
@@ -16,6 +18,13 @@ export const AD_SCRIPTS = [
     src: 'https://5gvci.com/act/files/tag.min.js?z=12578194',
     attrs: { 'data-cfasync': 'false' },
     routes: CONTENT_ROUTES
+  },
+  {
+    // Vignette (full-screen) ad
+    id: 'ad-zone-12578215',
+    src: 'https://n6wxm.com/vignette.min.js',
+    attrs: { 'data-zone': '12578215' },
+    routes: READING_ROUTES
   }
 ];
 
