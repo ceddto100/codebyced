@@ -1,4 +1,4 @@
-import { AD_SCRIPTS, CONTENT_ROUTES, READING_ROUTES, isAdRoute } from './adScripts';
+import { AD_SCRIPTS, CONTENT_ROUTES, READING_ROUTES, isAdRoute, isAdminPath } from './adScripts';
 
 test('no ad script is ever allowed on the home page', () => {
   ['/', '', '//'].forEach((path) => {
@@ -17,4 +17,9 @@ test('content routes cover the blog, tools and apps only', () => {
 test('full-screen ads stay off the apps', () => {
   ['/blog', '/blog/a-post', '/tools'].forEach((path) => expect(isAdRoute(path, READING_ROUTES)).toBe(true));
   ['/apps', '/apps/roi-calculator'].forEach((path) => expect(isAdRoute(path, READING_ROUTES)).toBe(false));
+});
+
+test('admin paths are recognised', () => {
+  ['/admin', '/admin/', '/admin/login', '/Admin/blog'].forEach((path) => expect(isAdminPath(path)).toBe(true));
+  ['/', '/blog', '/administration'].forEach((path) => expect(isAdminPath(path)).toBe(false));
 });

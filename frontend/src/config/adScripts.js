@@ -54,3 +54,8 @@ export const isAdRoute = (pathname, routes) => {
     return path === route;
   });
 };
+
+export const isAdminPath = (pathname) => {
+  const path = normalizePath(pathname);
+  return path === '/admin' || path.startsWith('/admin/');
+};
