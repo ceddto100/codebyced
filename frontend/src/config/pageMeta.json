@@ -1,0 +1,88 @@
+{
+  "/": {
+    "title": "CodeByCed | AI Tools, No-Code Automation & Web Development",
+    "description": "CodeByCed is the blog and portfolio of developer Cedrick Carter: practical guides on AI tools, no-code automation, and web development for creators and small businesses."
+  },
+  "/blog": {
+    "title": "Blog | CodeByCed - AI, Automation & Development Guides",
+    "description": "Guides and insights on business automation, API integration, AI tools, and web development by Cedrick Carter."
+  },
+  "/about": {
+    "title": "About | CodeByCed",
+    "description": "Learn who is behind CodeByCed, what the site covers, and how Cedrick Carter researches and writes every guide."
+  },
+  "/contact": {
+    "title": "Contact | CodeByCed",
+    "description": "Get in touch with Cedrick Carter at CodeByCed for questions, feedback, corrections, or project inquiries."
+  },
+  "/privacy-policy": {
+    "title": "Privacy Policy | CodeByCed",
+    "description": "How CodeByCed collects, uses, and protects information, including cookies and Google AdSense advertising."
+  },
+  "/terms": {
+    "title": "Terms of Use | CodeByCed",
+    "description": "The terms and conditions for using the CodeByCed website and its content."
+  },
+  "/disclaimer": {
+    "title": "Disclaimer | CodeByCed",
+    "description": "Disclaimers about the information, advertising, and affiliate links on CodeByCed."
+  },
+  "/projects": {
+    "title": "Projects | Cedrick Carter - Software Development Portfolio",
+    "description": "Portfolio of software projects including web applications, mobile apps, and automation solutions."
+  },
+  "/tools": {
+    "title": "AI Tools & Automation | CodeByCed",
+    "description": "AI tools and automation resources curated and built by CodeByCed to improve productivity."
+  },
+  "/automations": {
+    "title": "AI Agent Employees | CodeByCed",
+    "description": "AI agents that handle entire workflows end-to-end, from content creation to customer operations."
+  },
+  "/services/web-development-maintenance": {
+    "title": "Web Development & Maintenance | CodeByCed",
+    "description": "Custom React/Node/Tailwind sites, bug fixes, performance optimization, redesigns, and ongoing maintenance plans with clear pricing."
+  },
+  "/services/workflow-automation": {
+    "title": "Workflow & Automation | CodeByCed",
+    "description": "Affordable business process automation, custom APIs, web scraping, data pipelines, and CRM integrations. Make.com, Zapier, n8n, Python."
+  },
+  "/services/ai-conversational-tools": {
+    "title": "AI & Conversational Tools | CodeByCed",
+    "description": "Affordable chatbots, voice assistants, AI content, RAG knowledge bots with citations, and lightweight predictive models."
+  },
+  "/services/app-development": {
+    "title": "App & Software Development | CodeByCed",
+    "description": "Affordable MVP builds, React Native prototypes, and custom internal tools with auth, reports, and solid deployments."
+  },
+  "/services/technical-consulting": {
+    "title": "Technical Consulting | CodeByCed",
+    "description": "Code reviews, architecture and scalability guidance, DevOps (Git, Docker, CI/CD), and cloud deployments."
+  },
+  "/apps": {
+    "title": "Free Business & Finance Tools: QR, ROI, Interest | CodeByCed",
+    "description": "Free online tools from CodeByCed: a QR code generator, an automation ROI calculator, a compound interest calculator and a Kelly criterion calculator. No sign-up, nothing stored."
+  },
+  "/apps/qr-code-generator": {
+    "title": "Free QR Code Generator with Logo: URL, Wi-Fi, vCard | CodeByCed",
+    "description": "Create free QR codes for links, text, contact cards, Wi-Fi and email. Pick colors and dot styles, add a logo, and download PNG or SVG. Runs in your browser; nothing is stored.",
+    "image": "/images/qr-code.png"
+  },
+  "/apps/roi-calculator": {
+    "title": "Automation ROI Calculator: Hours & Money Saved | CodeByCed",
+    "description": "Free automation ROI calculator. Estimate hours saved, annual savings, first-year ROI and payback period for automating a repetitive business task."
+  },
+  "/apps/compound-interest-calculator": {
+    "title": "Compound Interest Calculator with Contributions | CodeByCed",
+    "description": "Free compound interest calculator with weekly to annual contributions, daily to annual compounding, yearly increases, a growth chart, a year-by-year table and CSV export."
+  },
+  "/apps/kelly-criterion-calculator": {
+    "title": "Kelly Criterion Calculator for Position Sizing | CodeByCed",
+    "description": "Free Kelly criterion calculator for bankroll and position sizing. Enter odds or average gain and loss, your win probability and bankroll to see full, half and quarter Kelly.",
+    "robots": "noindex, follow"
+  },
+  "/services/seo-boost": {
+    "title": "SEO Boost | CodeByCed",
+    "description": "Technical SEO audits, on-page optimization, Core Web Vitals tuning, and Schema.org structured data."
+  }
+}

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { CardSkeletonGrid } from '../components/Skeleton';
 import AppCard from '../components/apps/AppCard';
 import { APPS, APP_HUB, appPath } from '../config/apps';
+import pageMeta from '../config/pageMeta.json';
 
 const STATIC_PROJECTS = [
   {
@@ -136,7 +137,7 @@ const ProjectsPage = () => {
         <title>Projects | Cedrick Carter - Software Development Portfolio</title>
         <meta
           name="description"
-          content="Explore my portfolio of software development projects, including web applications, mobile apps, and automation solutions. Specializing in business automation, API integration, and AI."
+          content={pageMeta['/projects'].description}
         />
         <meta
           name="keywords"

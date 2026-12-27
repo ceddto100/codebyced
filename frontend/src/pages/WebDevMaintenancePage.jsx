@@ -5,6 +5,7 @@ import PageLayout from "../components/PageLayout";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * Web Development & Maintenance — Static Service Page
@@ -186,8 +187,7 @@ const content = {
   // For SEO / schema
   seo: {
     title: "Web Development & Maintenance | CodeByCed",
-    description:
-      "Custom React/Node/Tailwind sites, bug fixes, performance optimization, redesigns, and ongoing maintenance plans with clear pricing.",
+    description: pageMeta['/services/web-development-maintenance'].description,
     url: "https://codebyced.com/services/web-development-maintenance",
   },
 };

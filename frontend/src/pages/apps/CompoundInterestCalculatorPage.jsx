@@ -18,6 +18,7 @@ import {
   COMPOUNDING_FREQUENCIES,
 } from '../../lib/calculators';
 import { formatCurrency, formatCurrencyCompact, parseNumberInput } from '../../lib/format';
+import pageMeta from '../../config/pageMeta.json';
 
 const DEFAULTS = {
   initial: '1000',
@@ -271,7 +272,7 @@ const CompoundInterestCalculatorPage = () => {
     <AppPageLayout
       slug="compound-interest-calculator"
       metaTitle="Compound Interest Calculator with Contributions | CodeByCed"
-      metaDescription="Free compound interest calculator with weekly to annual contributions, daily to annual compounding, yearly increases, a growth chart, a year-by-year table and CSV export."
+      metaDescription={pageMeta['/apps/compound-interest-calculator'].description}
       heading="Compound Interest Calculator"
       intro="See how an initial deposit and regular contributions can grow over time with compound interest, year by year."
       tool={tool}

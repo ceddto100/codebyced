@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import StaticPage from '../../components/StaticPage';
+import pageMeta from '../../config/pageMeta.json';
 
 const UPDATED = 'December 27, 2026';
 const CONTACT_EMAIL = 'cartercedrick35@gmail.com';
@@ -8,7 +9,7 @@ const CONTACT_EMAIL = 'cartercedrick35@gmail.com';
 const PrivacyPolicyPage = () => (
   <StaticPage
     title="Privacy Policy | CodeByCed"
-    description="How CodeByCed collects, uses, and protects information, including cookies and advertising."
+    description={pageMeta['/privacy-policy'].description}
     path="/privacy-policy"
     heading="Privacy Policy"
     updated={UPDATED}
@@ -46,8 +47,7 @@ const PrivacyPolicyPage = () => (
     </ul>
     <p>We do not sell your personal information for money.</p>
 
-    <h2>Advertising</h2>
-    <h3>Google AdSense</h3>
+    <h2>Advertising and Google AdSense</h2>
     <p>
       We use Google AdSense to display ads on the Site. Third-party vendors, including Google, use cookies to serve
       ads based on your prior visits to this Site and other websites. Google’s use of advertising cookies enables it
@@ -84,36 +84,6 @@ const PrivacyPolicyPage = () => (
       such as for frequency capping, aggregated reporting, and fraud prevention. You can change your choice at any
       time with the “Privacy and cookie settings” link that the consent message adds to the Site.
     </p>
-
-    <h3>Other advertising networks</h3>
-    <p>
-      We also work with another third-party advertising network. Its ads appear on our blog, tools, and app pages, and
-      may include full-screen ads, notification-style ads, and links labeled “Sponsored”. We do not load its ad scripts
-      on our home page.
-    </p>
-    <p>
-      We do not show this network’s ads to visitors who appear to be in the European Economic Area, the United Kingdom,
-      or Switzerland. We work this out from the approximate country of your IP address, which our hosting provider
-      supplies, and we do not store it for this purpose.
-    </p>
-    <ul>
-      <li>
-        When you visit a page with these ads, the network and its advertisers may collect information such as your IP
-        address, browser and device type, approximate location, the pages you view, and how you interact with ads. They
-        may use cookies, local storage, and similar technologies to choose, limit, and measure ads.
-      </li>
-      <li>
-        If you allow browser notifications when an ad asks, you may receive ads as notifications, even when you are not
-        on the Site. You can turn them off at any time in your browser’s notification settings.
-      </li>
-      <li>
-        Clicking an ad or sponsored link takes you to a website we do not control, which has its own privacy policy.
-      </li>
-      <li>
-        The Google settings described above may not apply to this network. You can limit its tracking by blocking
-        or deleting cookies and site data in your browser.
-      </li>
-    </ul>
 
     <h2>Other third-party services</h2>
     <p>The Site relies on trusted providers that may process limited data on our behalf:</p>

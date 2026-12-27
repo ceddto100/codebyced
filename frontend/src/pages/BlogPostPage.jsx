@@ -1,19 +1,50 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getBlogPost } from '../services/blogService';
+import { getEmbeddedPost, loadPost, PostNotFoundError } from '../services/publicBlog';
 import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import ShareButton from '../components/ShareButton';
 import PostContent from '../components/PostContent';
-import SponsoredLink from '../components/SponsoredLink';
+import LoadError from '../components/LoadError';
+
+const normalizeCoverImage = (coverImage) => {
+  if (!coverImage || typeof coverImage !== 'string') return '';
+  const trimmed = coverImage.trim();
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) return trimmed;
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
+const normalizePost = (data) => ({
+  _id: String(data._id || ''),
+  slug: String(data.slug || data._id || ''),
+  author: String(data.author || 'Cedrick Carter'),
+  updatedAt: data.updatedAt || data.date,
+  title: String(data.title || ''),
+  content: typeof data.content === 'string' ? data.content :
+    typeof data.content === 'object' ? JSON.stringify(data.content) : '',
+  excerpt: String(data.excerpt || ''),
+  date: data.date || new Date().toISOString(),
+  tags: Array.isArray(data.tags) ? data.tags.map((tag) => String(tag)) : [],
+  coverImage: normalizeCoverImage(data.coverImage)
+});
+
+const initialState = (slug) => {
+  const embedded = getEmbeddedPost(slug);
+  return embedded
+    ? { slug, status: 'ready', post: normalizePost(embedded) }
+    : { slug, status: 'loading', post: null };
+};
 
 const BlogPostPage = () => {
   const { slug: slugParam } = useParams();
   const navigate = useNavigate();
-  const [post, setPost] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // status: 'loading' | 'retrying' | 'ready' | 'notFound' | 'failed'
+  const [state, setState] = useState(() => initialState(slugParam));
+  const [attempt, setAttempt] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Moving to another post: never show the previous one under the new URL.
+  const { status, post } = state.slug === slugParam ? state : initialState(slugParam);
 
   useEffect(() => {
     // Add scroll progress tracking
@@ -23,78 +54,37 @@ const BlogPostPage = () => {
       const scrollPercent = (scrollTop / docHeight) * 100;
       setScrollProgress(scrollPercent);
     };
-    
+
     window.addEventListener('scroll', handleScroll);
-    
-    const fetchBlogPost = async () => {
-      setIsLoading(true);
-      try {
-        const response = await getBlogPost(slugParam);
-
-        // Ensure we have valid post data
-        if (!response || !response.data) {
-          throw new Error('Invalid response format from API');
-        }
-        
-        // Extract the post data and ensure all fields are the correct type
-        const postData = response.data;
-
-        const normalizeCoverImage = (coverImage) => {
-          if (!coverImage || typeof coverImage !== 'string') {
-            return '';
-          }
-
-          const trimmedCoverImage = coverImage.trim();
-
-          if (/^https?:\/\//i.test(trimmedCoverImage) || trimmedCoverImage.startsWith('//')) {
-            return trimmedCoverImage;
-          }
-
-          return trimmedCoverImage.startsWith('/')
-            ? trimmedCoverImage
-            : `/${trimmedCoverImage}`;
-        };
- 
-        const sanitizedPost = {
-          _id: String(postData._id || ''),
-          slug: String(postData.slug || postData._id || ''),
-          author: String(postData.author || 'Cedrick Carter'),
-          updatedAt: postData.updatedAt || postData.date,
-          title: String(postData.title || ''),
-          content: typeof postData.content === 'string' ? postData.content : 
-                  typeof postData.content === 'object' ? JSON.stringify(postData.content) : '',
-          excerpt: String(postData.excerpt || ''),
-          date: postData.date || new Date().toISOString(),
-          tags: Array.isArray(postData.tags) ? postData.tags.map(tag => String(tag)) : [],
-          coverImage: normalizeCoverImage(postData.coverImage)
-        };
-
-        // Old links used the database id; swap the address bar to the readable slug.
-        if (sanitizedPost.slug && sanitizedPost.slug !== slugParam) {
-          navigate(`/blog/${sanitizedPost.slug}`, { replace: true });
-        }
-
-        setPost(sanitizedPost);
-        setError(null);
-        
-        // Scroll to top when post loads
-        window.scrollTo(0, 0);
-      } catch (err) {
-        console.error('Error fetching blog post:', err);
-        setError(String(err?.message || '').includes('404')
-          ? 'Sorry, this article could not be found. It may have been moved or removed.'
-          : 'Failed to load blog post. Please try again later.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (slugParam) {
-      fetchBlogPost();
-    }
-
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [slugParam, navigate]);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const update = (next) => active && setState({ slug: slugParam, post: null, ...next });
+
+    const start = initialState(slugParam);
+    setState(start);
+    window.scrollTo(0, 0);
+    if (start.post) return undefined;
+
+    loadPost(slugParam, () => update({ status: 'retrying' }))
+      .then((data) => {
+        if (!active) return;
+        const loaded = normalizePost(data);
+        update({ status: 'ready', post: loaded });
+        // Old links used the database id; swap the address bar to the readable slug.
+        if (loaded.slug && loaded.slug !== slugParam) {
+          navigate(`/blog/${loaded.slug}`, { replace: true });
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching blog post:', err);
+        update({ status: err instanceof PostNotFoundError ? 'notFound' : 'failed' });
+      });
+
+    return () => { active = false; };
+  }, [slugParam, navigate, attempt]);
 
   // Format date to a more readable format
   const formatDate = (dateString) => {
@@ -135,7 +125,8 @@ const BlogPostPage = () => {
       <Helmet>
         {/* Primary meta */}
         <title>{post ? `${post.title} | CodeByCed` : 'Blog | CodeByCed'}</title>
-        {error && <meta name="robots" content="noindex" />}
+        {/* Only for a real 404. A timeout or server error must never deindex a post. */}
+        {status === 'notFound' && <meta name="robots" content="noindex" />}
         <meta name="description" content={post?.excerpt || 'Read the latest posts on CodeByCed.'} />
         <link rel="canonical" href={postUrl} />
         {post && <meta name="author" content={post.author} />}
@@ -181,17 +172,20 @@ const BlogPostPage = () => {
           ></div>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center items-center py-12">
+        {status === 'loading' || status === 'retrying' ? (
+          <div className="flex flex-col items-center py-12" role="status">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            <p className={status === 'retrying' ? 'mt-4 text-gray-300' : 'sr-only'}>
+              {status === 'retrying' ? 'This is taking longer than usual. Still trying…' : 'Loading…'}
+            </p>
           </div>
-        ) : error ? (
-          <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-red-400 p-4 rounded-lg">
-            {error}
-          </div>
-        ) : !post ? (
+        ) : status === 'failed' ? (
+          <LoadError onRetry={() => setAttempt((n) => n + 1)}>
+            We couldn’t load this article right now. The article is still here, so please try again in a moment.
+          </LoadError>
+        ) : status === 'notFound' ? (
           <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-yellow-400 p-4 rounded-lg">
-            Blog post not found.
+            Sorry, this article could not be found. It may have been moved or removed.
           </div>
         ) : (
           <article className="animate-fade-in">
@@ -275,8 +269,6 @@ const BlogPostPage = () => {
                 </ul>
               </div>
             )}
-
-            <SponsoredLink />
           </article>
         )}
       </div>

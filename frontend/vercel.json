@@ -202,7 +202,7 @@
   ],
   "functions": {
     "api/blog-ssr.js": {
-      "includeFiles": "build/index.html",
+      "includeFiles": "build/{index.html,blog-data/**}",
       "maxDuration": 30
     }
   }

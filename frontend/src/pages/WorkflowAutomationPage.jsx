@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * Workflow & Automation — Static Service Page
@@ -196,8 +197,7 @@ const content = {
 
   seo: {
     title: "Workflow & Automation | CodeByCed",
-    description:
-      "Affordable business process automation, custom APIs, web scraping, data pipelines, and CRM integrations. Make.com, Zapier, n8n, Python.",
+    description: pageMeta['/services/workflow-automation'].description,
     url: "https://codebyced.com/services/workflow-automation",
   },
 };

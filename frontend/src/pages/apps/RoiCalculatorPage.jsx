@@ -13,6 +13,7 @@ import {
 import { CHART, tooltipStyle } from '../../components/apps/chartTheme';
 import { calculateAutomationRoi } from '../../lib/calculators';
 import { formatCurrency, formatCurrencyCompact, formatNumber, formatPercent, parseNumberInput } from '../../lib/format';
+import pageMeta from '../../config/pageMeta.json';
 
 const DEFAULTS = {
   hoursPerWeek: '10',
@@ -191,7 +192,7 @@ const RoiCalculatorPage = () => {
     <AppPageLayout
       slug="roi-calculator"
       metaTitle="Automation ROI Calculator: Hours & Money Saved | CodeByCed"
-      metaDescription="Free automation ROI calculator. Estimate hours saved, annual savings, first-year ROI and payback period for automating a repetitive business task."
+      metaDescription={pageMeta['/apps/roi-calculator'].description}
       heading="Automation ROI Calculator"
       intro="Estimate how many hours and dollars you could save each year by automating a repetitive task, and how fast the automation pays for itself."
       tool={tool}

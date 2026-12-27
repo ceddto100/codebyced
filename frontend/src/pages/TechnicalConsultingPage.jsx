@@ -5,6 +5,7 @@ import PageLayout from "../components/PageLayout";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * Technical Consulting — Static Service Page
@@ -191,8 +192,7 @@ const content = {
 
   seo: {
     title: "Technical Consulting | CodeByCed",
-    description:
-      "Affordable code reviews, architecture & scalability guidance, DevOps (Git, Docker, CI/CD), and cloud deployments (Cloud Run, Render, AWS, Cloudflare).",
+    description: pageMeta['/services/technical-consulting'].description,
     url: "https://codebyced.com/services/technical-consulting",
   },
 };

@@ -3,11 +3,11 @@ import { Helmet } from 'react-helmet';
 import PageLayout from '../../components/PageLayout';
 import AppCard from '../../components/apps/AppCard';
 import { APPS, APP_HUB, appPath } from '../../config/apps';
+import pageMeta from '../../config/pageMeta.json';
 
 const SITE_URL = 'https://codebyced.com';
 const TITLE = 'Free Business & Finance Tools: QR, ROI, Interest | CodeByCed';
-const DESCRIPTION =
-  'Free online tools from CodeByCed: a QR code generator, an automation ROI calculator, a compound interest calculator and a Kelly criterion calculator. No sign-up, nothing stored.';
+const DESCRIPTION = pageMeta['/apps'].description;
 
 const AppHubPage = () => {
   const url = `${SITE_URL}${APP_HUB.path}`;

@@ -13,6 +13,7 @@ import {
   utf8ByteLength,
   QR_BYTE_CAPACITY,
 } from '../../lib/qr';
+import pageMeta from '../../config/pageMeta.json';
 
 // Carried over from the original QR artifact's dark theme: deep navy page,
 // translucent slate cards, blue→cyan accent gradient, light gray text.
@@ -538,7 +539,7 @@ const QrCodeGeneratorPage = () => {
     <AppPageLayout
       slug="qr-code-generator"
       metaTitle="Free QR Code Generator with Logo: URL, Wi-Fi, vCard | CodeByCed"
-      metaDescription="Create free QR codes for links, text, contact cards, Wi-Fi and email. Pick colors and dot styles, add a logo, and download PNG or SVG. Runs in your browser; nothing is stored."
+      metaDescription={pageMeta['/apps/qr-code-generator'].description}
       heading="QR Code Generator"
       headingAside={
         <img

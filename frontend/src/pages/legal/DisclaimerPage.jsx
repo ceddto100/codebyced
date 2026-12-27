@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import StaticPage from '../../components/StaticPage';
+import pageMeta from '../../config/pageMeta.json';
 
 const UPDATED = 'December 9, 2026';
 
 const DisclaimerPage = () => (
   <StaticPage
     title="Disclaimer | CodeByCed"
-    description="Disclaimers about the information, advertising, and affiliate links on CodeByCed."
+    description={pageMeta['/disclaimer'].description}
     path="/disclaimer"
     heading="Disclaimer"
     updated={UPDATED}

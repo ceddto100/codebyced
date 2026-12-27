@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import StaticPage from '../../components/StaticPage';
+import pageMeta from '../../config/pageMeta.json';
 
 const CONTACT_EMAIL = 'cartercedrick35@gmail.com';
 
 const ContactPage = () => (
   <StaticPage
     title="Contact | CodeByCed"
-    description="Get in touch with Cedrick Carter at CodeByCed for questions, feedback, corrections, or project inquiries."
+    description={pageMeta['/contact'].description}
     path="/contact"
     heading="Contact"
   >
