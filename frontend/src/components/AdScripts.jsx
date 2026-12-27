@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AD_SCRIPTS, isAdRoute, isAdminPath } from '../config/adScripts';
+import useAdsAllowed from '../hooks/useAdsAllowed';
 
 // Loads the ad scripts allowed on the current route (see config/adScripts.js).
 //
@@ -8,6 +9,8 @@ import { AD_SCRIPTS, isAdRoute, isAdminPath } from '../config/adScripts';
 // handlers, timers), and in-app links don't reload the page. So when a visitor
 // moves from an ad page to a page where a loaded script isn't allowed, such as the
 // home page, the new page is held back and loaded fresh, without the ads.
+//
+// They only load once the visitor's location is confirmed as allowed (useAdsAllowed).
 //
 // Ad scripts share this origin, so they could read the admin token. They never load
 // while an admin is signed in, and their service workers are removed on admin pages.
@@ -48,15 +51,18 @@ const AdScripts = ({ children }) => {
     ({ id, routes }) => loaded.has(id) && (admin || !isAdRoute(pathname, routes))
   );
 
+  const wantsAds = !mustReload && !admin && AD_SCRIPTS.some(({ routes }) => isAdRoute(pathname, routes));
+  const adsAllowed = useAdsAllowed(wantsAds);
+
   useLayoutEffect(() => {
     // The router has already updated the URL, so this loads the new page.
     if (mustReload) window.location.reload();
   }, [mustReload]);
 
   useEffect(() => {
-    if (mustReload || admin) return;
+    if (!adsAllowed) return;
     AD_SCRIPTS.filter(({ routes }) => isAdRoute(pathname, routes)).forEach(inject);
-  }, [mustReload, admin, pathname]);
+  }, [adsAllowed, pathname]);
 
   useEffect(() => {
     if (adminArea) removeServiceWorkers().catch(() => {});

@@ -91,6 +91,11 @@ const PrivacyPolicyPage = () => (
       may include full-screen ads, notification-style ads, and links labeled “Sponsored”. We do not load its ad scripts
       on our home page.
     </p>
+    <p>
+      We do not show this network’s ads to visitors who appear to be in the European Economic Area, the United Kingdom,
+      or Switzerland. We work this out from the approximate country of your IP address, which our hosting provider
+      supplies, and we do not store it for this purpose.
+    </p>
     <ul>
       <li>
         When you visit a page with these ads, the network and its advertisers may collect information such as your IP

@@ -1,12 +1,14 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { DIRECT_LINK, isAdRoute } from '../config/adScripts';
+import useAdsAllowed from '../hooks/useAdsAllowed';
 
 // Labelled ad link. Keep the "Sponsored" label and rel, and don't attach the URL to
 // ordinary buttons or links: visitors should always know they are opening an ad.
 const SponsoredLink = () => {
   const { pathname } = useLocation();
-  if (!isAdRoute(pathname, DIRECT_LINK.routes)) return null;
+  const show = useAdsAllowed(isAdRoute(pathname, DIRECT_LINK.routes));
+  if (!show) return null;
 
   return (
     <aside aria-label="Sponsored" className="mt-12 rounded-lg border border-gray-800 bg-gray-900/80 p-6 text-center">
