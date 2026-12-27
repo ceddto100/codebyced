@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import ShareButton from '../components/ShareButton';
 import PostContent from '../components/PostContent';
+import SponsoredLink from '../components/SponsoredLink';
 
 const BlogPostPage = () => {
   const { slug: slugParam } = useParams();
@@ -274,6 +275,8 @@ const BlogPostPage = () => {
                 </ul>
               </div>
             )}
+
+            <SponsoredLink />
           </article>
         )}
       </div>

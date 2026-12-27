@@ -35,6 +35,12 @@ export const AD_SCRIPTS = [
   }
 ];
 
+// Ad network "direct link", shown by components/SponsoredLink.jsx.
+export const DIRECT_LINK = {
+  url: 'https://uplcm.com/4/12578219',
+  routes: READING_ROUTES
+};
+
 const normalizePath = (pathname) => pathname.toLowerCase().replace(/\/+$/, '') || '/';
 
 export const isAdRoute = (pathname, routes) => {
