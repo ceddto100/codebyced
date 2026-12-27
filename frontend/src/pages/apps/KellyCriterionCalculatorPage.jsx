@@ -19,6 +19,7 @@ import {
   KELLY_FRACTIONS,
 } from '../../lib/calculators';
 import { formatCurrency, formatPercent, parseNumberInput } from '../../lib/format';
+import pageMeta from '../../config/pageMeta.json';
 
 // NOTE: this page is noindex (see `indexable: false` in config/apps.js) and is
 // left out of sitemap.xml. Remove noindex after AdSense approval.
@@ -203,7 +204,7 @@ const KellyCriterionCalculatorPage = () => {
     <AppPageLayout
       slug="kelly-criterion-calculator"
       metaTitle="Kelly Criterion Calculator for Position Sizing | CodeByCed"
-      metaDescription="Free Kelly criterion calculator for bankroll and position sizing. Enter odds or average gain and loss, your win probability and bankroll to see full, half and quarter Kelly."
+      metaDescription={pageMeta['/apps/kelly-criterion-calculator'].description}
       heading="Kelly Criterion Calculator"
       intro="Work out how much of your bankroll to put into a position, based on your win probability and the payoff, using the Kelly formula."
       tool={tool}

@@ -1,180 +1,114 @@
 // Server-rendered blog pages for the Vercel-hosted site (codebyced.com).
 //
-// codebyced.com is a static build of frontend/ on Vercel. Without this function
-// every /blog/<slug> URL returned the same empty index.html, so crawlers
-// (Googlebot, the AdSense crawler "Mediapartners-Google") saw no article text
-// and the same title on every page. vercel.json rewrites /blog and /blog/:slug
-// here; we fetch the post from the API on Render and put the article, a unique
-// <title>, description, canonical, Open Graph and JSON-LD into the real
-// index.html from the build. React then mounts over it as usual.
+// vercel.json rewrites /blog and /blog/:slug here. The article, a unique <title>,
+// description, canonical, Open Graph and JSON-LD go into the real index.html from
+// the build. The post itself is embedded as JSON too, so React shows it straight
+// away instead of fetching it again. In-app links use the same function with
+// ?format=json (see src/services/blogService.js).
 //
-// Responses are cached at Vercel's edge (s-maxage + stale-while-revalidate) so
-// a cold Render instance doesn't slow down visitors or crawlers.
+// The API runs on Render, which may be asleep. Visitors don't wait for it:
+//   1. Vercel's edge serves cached copies and refreshes them in the background.
+//   2. If a copy isn't cached and the API is slow or down, the snapshot saved at
+//      build time (scripts/prerender.js) is served.
+//   3. Only a post published since the last deploy has to wait for the API. If that
+//      fails, the answer is a 503 that asks for a retry. It is never a "not found".
 //
 // The Express server (backend/seo) does the same for the Render-hosted copy.
 
 const fs = require('fs');
 const path = require('path');
+const {
+  SITE_URL, SITE_NAME, AUTHOR, escapeHtml, safeJson, stripTags, contentToHtml,
+  absoluteUrl, toIso, formatDate, buildHead, fillTemplate
+} = require('../server/html');
+const { fetchPost, fetchPosts, toSummary, toPost, isPublic } = require('../server/blogApi');
 
-const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://codebyced.com').replace(/\/$/, '');
-const API_URL = (process.env.SSR_API_URL || 'https://codebyced.onrender.com/api').replace(/\/$/, '');
-const SITE_NAME = 'CodeByCed';
-const AUTHOR = 'Cedrick Carter';
-const DEFAULT_IMAGE = `${SITE_URL}/automation_header.png`;
 const BLOG_TITLE = 'Blog | CodeByCed - AI, Automation & Development Guides';
 const BLOG_DESCRIPTION = 'Guides and insights on business automation, API integration, AI tools, and web development by Cedrick Carter.';
 const DEFAULT_DESCRIPTION = 'CodeByCed is the blog and portfolio of developer Cedrick Carter: practical guides on AI tools, no-code automation, and web development for creators and small businesses.';
-const API_TIMEOUT_MS = 20000;
+const INDEX_LIMIT = 100;
 
-// Cache rendered pages at the edge for an hour; serve stale for a day while
-// revalidating in the background.
-const CACHE_OK = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
-const CACHE_ERROR = 'public, max-age=0, s-maxage=60';
+// How long to wait for the API (the function itself may run for 30s, see vercel.json).
+const WAIT_WITH_SNAPSHOT_MS = 4000;
+const WAIT_WITHOUT_SNAPSHOT_MS = 24000;
 
-const escapeHtml = (value = '') => String(value)
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;')
-  .replace(/'/g, '&#39;');
-
-// JSON inside <script> must not be able to close the tag.
-const safeJson = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
-
-const stripTags = (html = '') => String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-
-// Admin-authored HTML; remove active content before echoing it server-side.
-const sanitizeForSsr = (html = '') => String(html)
-  .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-  .replace(/<\s*(script|iframe|object|embed)[^>]*\/?>/gi, '')
-  .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-  .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
-
-// Posts may be stored as HTML or as Markdown (the React page renders both).
-// For Markdown, emit simple paragraphs/headings so the text is readable HTML.
-const looksLikeHtml = (s) => /<\s*(p|div|h[1-6]|ul|ol|li|br|img|a|strong|em|blockquote|pre|table)\b/i.test(s);
-const markdownToBasicHtml = (md = '') => String(md)
-  .split(/\n{2,}/)
-  .map((block) => block.trim())
-  .filter(Boolean)
-  .map((block) => {
-    const h = block.match(/^(#{1,6})\s+(.*)$/);
-    if (h) {
-      const level = Math.min(h[1].length + 1, 6); // page already has the <h1>
-      return `<h${level}>${escapeHtml(h[2])}</h${level}>`;
-    }
-    if (/^([-*+]|\d+\.)\s+/m.test(block) && block.split('\n').every((l) => /^\s*([-*+]|\d+\.)\s+/.test(l))) {
-      return `<ul>${block.split('\n').map((l) => `<li>${escapeHtml(l.replace(/^\s*([-*+]|\d+\.)\s+/, ''))}</li>`).join('')}</ul>`;
-    }
-    return `<p>${escapeHtml(block).replace(/\n/g, '<br />')}</p>`;
-  })
-  .join('\n');
-const contentToHtml = (content = '') => (
-  looksLikeHtml(content) ? sanitizeForSsr(content) : markdownToBasicHtml(content)
-);
-
-const absoluteUrl = (value) => {
-  if (!value || typeof value !== 'string' || !value.trim()) return DEFAULT_IMAGE;
-  const v = value.trim();
-  if (/^https?:\/\//i.test(v)) return v;
-  if (v.startsWith('//')) return `https:${v}`;
-  return `${SITE_URL}${v.startsWith('/') ? '' : '/'}${v}`;
-};
-
-const toIso = (d) => {
-  const t = new Date(d);
-  return Number.isNaN(t.getTime()) ? undefined : t.toISOString();
-};
-
-const formatDate = (d) => {
-  const t = new Date(d);
-  return Number.isNaN(t.getTime())
-    ? ''
-    : t.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-};
+// Fresh for an hour, then served stale for up to a week while refreshing in the background.
+const CACHE_OK = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800';
+// The snapshot may be out of date, so look for a live copy again soon.
+const CACHE_SNAPSHOT = 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400';
+const CACHE_NOT_FOUND = 'public, max-age=0, s-maxage=60';
 
 const isObjectId = (s) => /^[a-f0-9]{24}$/i.test(s);
 
-/* ---------- index.html template from the build ---------- */
+/* ---------- files from the build ---------- */
 
-let templateCache = null;
-const TEMPLATE_CANDIDATES = [
-  path.join(process.cwd(), 'build', 'index.html'), // project root = frontend/
-  path.join(process.cwd(), 'frontend', 'build', 'index.html'), // project root = repo root
-  path.join(__dirname, '..', 'build', 'index.html')
+const BUILD_DIRS = [
+  path.join(process.cwd(), 'build'), // project root = frontend/
+  path.join(process.cwd(), 'frontend', 'build'), // project root = repo root
+  path.join(__dirname, '..', 'build')
 ];
 
-async function getTemplate(req) {
-  if (templateCache) return templateCache;
-  for (const file of TEMPLATE_CANDIDATES) {
+async function readBuildFile(req, name) {
+  for (const dir of BUILD_DIRS) {
     try {
-      templateCache = fs.readFileSync(file, 'utf8');
-      return templateCache;
+      return fs.readFileSync(path.join(dir, name), 'utf8');
     } catch (_) { /* try the next one */ }
   }
-  // Fall back to the static index.html this deployment serves.
+  // Fall back to the static copy this deployment serves.
   const host = req.headers['x-forwarded-host'] || req.headers.host;
-  if (host) {
-    try {
-      const r = await fetch(`https://${host}/index.html`);
-      if (r.ok) {
-        templateCache = await r.text();
-        return templateCache;
-      }
-    } catch (_) { /* fall through */ }
+  if (!host) return null;
+  try {
+    const r = await fetch(`https://${host}/${name}`, { signal: AbortSignal.timeout(3000) });
+    return r.ok ? await r.text() : null;
+  } catch (_) {
+    return null;
   }
-  return null;
 }
 
-/* ---------- API ---------- */
+let templateCache = null;
+async function getTemplate(req) {
+  if (!templateCache) templateCache = await readBuildFile(req, 'index.html');
+  return templateCache;
+}
 
-async function api(pathname) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+async function readSnapshot(req, name) {
   try {
-    const r = await fetch(`${API_URL}${pathname}`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json', 'User-Agent': 'codebyced-vercel-ssr' }
-    });
-    if (r.status === 404) return { notFound: true };
-    if (!r.ok) throw new Error(`API ${r.status}`);
-    const body = await r.json();
-    return { data: body && body.data };
-  } finally {
-    clearTimeout(timer);
+    // Missing files can come back as index.html, which isn't JSON.
+    return JSON.parse(await readBuildFile(req, `blog-data/${name}.json`));
+  } catch (_) {
+    return null;
+  }
+}
+
+async function readPostSnapshot(req, key) {
+  let slug = key;
+  if (isObjectId(key)) {
+    const index = await readSnapshot(req, 'index');
+    const match = Array.isArray(index) && index.find((p) => p._id === key.toLowerCase());
+    if (!match) return null;
+    slug = match.slug;
+  }
+  if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  const post = await readSnapshot(req, `posts/${slug}`);
+  return post && post.slug === slug ? post : null;
+}
+
+/* ---------- data: live, else snapshot ---------- */
+
+async function liveOrSnapshot(load, snapshot) {
+  try {
+    const value = await load(snapshot ? WAIT_WITH_SNAPSHOT_MS : WAIT_WITHOUT_SNAPSHOT_MS);
+    return { value, cache: CACHE_OK };
+  } catch (err) {
+    console.error('blog API unavailable:', err && err.message);
+    if (!snapshot) throw err;
+    return { value: snapshot, cache: CACHE_SNAPSHOT };
   }
 }
 
 /* ---------- HTML ---------- */
 
-function buildHead({ title, description, canonical, image, type = 'website', jsonLd = [], noindex = false, extra = '' }) {
-  // data-react-helmet lets react-helmet replace these tags on the client
-  // instead of duplicating them.
-  const h = 'data-react-helmet="true"';
-  return [
-    `<title>${escapeHtml(title)}</title>`,
-    `<meta ${h} name="description" content="${escapeHtml(description)}" />`,
-    noindex ? `<meta ${h} name="robots" content="noindex, nofollow" />` : '',
-    canonical ? `<link ${h} rel="canonical" href="${escapeHtml(canonical)}" />` : '',
-    `<meta ${h} property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta ${h} property="og:type" content="${type}" />`,
-    `<meta ${h} property="og:title" content="${escapeHtml(title)}" />`,
-    `<meta ${h} property="og:description" content="${escapeHtml(description)}" />`,
-    canonical ? `<meta ${h} property="og:url" content="${escapeHtml(canonical)}" />` : '',
-    `<meta ${h} property="og:image" content="${escapeHtml(image || DEFAULT_IMAGE)}" />`,
-    `<meta ${h} name="twitter:card" content="summary_large_image" />`,
-    `<meta ${h} name="twitter:title" content="${escapeHtml(title)}" />`,
-    `<meta ${h} name="twitter:description" content="${escapeHtml(description)}" />`,
-    `<meta ${h} name="twitter:image" content="${escapeHtml(image || DEFAULT_IMAGE)}" />`,
-    ...jsonLd.map((obj) => `<script type="application/ld+json">${safeJson(obj)}</script>`),
-    extra
-  ].filter(Boolean).join('\n    ');
-}
-
-const FOOTER_LINKS = `
-<footer>
-  <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a>
-</footer>`;
+const dataScript = (id, data) => `<script type="application/json" id="${id}">${safeJson(data)}</script>`;
 
 function renderPostBody(post, canonical) {
   const iso = toIso(post.date || post.createdAt);
@@ -203,20 +137,18 @@ function renderBlogIndexBody(posts) {
 </main>`;
 }
 
-function fillTemplate(template, head, body) {
-  return template
-    .replace(/<title>[\s\S]*?<\/title>/i, '')
-    .replace(/<meta\s+name="description"[^>]*>/i, '')
-    .replace('</head>', `    ${head}\n  </head>`)
-    .replace(/<div id="root"><\/div>/, `<div id="root">${body}${body ? FOOTER_LINKS : ''}</div>`);
+/* ---------- responses ---------- */
+
+function send(res, { status = 200, type = 'text/html', body, cache }) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', `${type}; charset=utf-8`);
+  res.setHeader('Cache-Control', cache);
+  res.end(body);
 }
 
-function send(res, { status = 200, html, cache = CACHE_OK }) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', cache);
-  res.end(html);
-}
+const sendJson = (res, status, data, cache) => send(res, {
+  status, type: 'application/json', body: JSON.stringify(data), cache
+});
 
 function redirect(res, location) {
   res.statusCode = 301;
@@ -227,24 +159,31 @@ function redirect(res, location) {
 
 /* ---------- handlers ---------- */
 
-async function renderPost(req, res, template, key) {
-  if (!isObjectId(key) && key !== key.toLowerCase()) {
+async function renderPost(req, res, { key, json, template }) {
+  if (!json && !isObjectId(key) && key !== key.toLowerCase()) {
     return redirect(res, `/blog/${encodeURIComponent(key.toLowerCase())}`);
   }
 
-  const { data: post, notFound } = await api(`/blog/${encodeURIComponent(key)}`);
+  const id = key.toLowerCase();
+  const snapshot = await readPostSnapshot(req, id);
+  const { value, cache } = await liveOrSnapshot((ms) => fetchPost(id, ms), snapshot);
 
-  if (notFound || !post || post.published === false) {
+  // null = the API itself said 404. Drafts aren't public, so they count as missing.
+  if (!value || !isPublic(value)) {
+    if (json) return sendJson(res, 404, { success: false, notFound: true }, CACHE_NOT_FOUND);
     return send(res, {
       status: 404,
-      cache: CACHE_ERROR,
-      html: fillTemplate(template, buildHead({
+      cache: CACHE_NOT_FOUND,
+      body: fillTemplate(template, buildHead({
         title: `Post not found | ${SITE_NAME}`,
         description: DEFAULT_DESCRIPTION,
         noindex: true
-      }), '')
+      }))
     });
   }
+
+  const post = toPost(value);
+  if (json) return sendJson(res, 200, { success: true, data: post }, cache);
 
   // Old /blog/<mongo-id> URL -> permanent redirect to the readable one
   if (isObjectId(key) && post.slug) return redirect(res, `/blog/${post.slug}`);
@@ -287,50 +226,69 @@ async function renderPost(req, res, template, key) {
   ].filter(Boolean).join('\n    ');
 
   return send(res, {
-    html: fillTemplate(template, buildHead({
+    cache,
+    body: fillTemplate(template, buildHead({
       title: `${post.title} | ${SITE_NAME}`,
       description,
       canonical,
       image,
       type: 'article',
       jsonLd,
-      extra
+      extra: `${extra}\n    ${dataScript('blog-post-data', post)}`
     }), renderPostBody(post, canonical))
   });
 }
 
-async function renderIndex(req, res, template) {
-  const { data } = await api('/blog?published=true&limit=100');
-  const posts = (Array.isArray(data) ? data : []).filter((p) => p && p.slug && p.published !== false);
+async function renderIndex(req, res, { json, template }) {
+  const snapshot = await readSnapshot(req, 'index');
+  const { value, cache } = await liveOrSnapshot(
+    (ms) => fetchPosts(INDEX_LIMIT, ms),
+    Array.isArray(snapshot) && snapshot.length ? snapshot : null
+  );
+  const posts = value.filter((p) => p.slug && isPublic(p)).slice(0, INDEX_LIMIT).map(toSummary);
+  if (json) return sendJson(res, 200, { success: true, data: posts }, cache);
   return send(res, {
-    html: fillTemplate(template, buildHead({
+    cache,
+    body: fillTemplate(template, buildHead({
       title: BLOG_TITLE,
       description: BLOG_DESCRIPTION,
-      canonical: `${SITE_URL}/blog`
+      canonical: `${SITE_URL}/blog`,
+      extra: dataScript('blog-index-data', posts)
     }), renderBlogIndexBody(posts))
   });
 }
 
+// Temporary failure: a 503 tells crawlers to come back later. No noindex here.
+function sendUnavailable(res, { json, template }) {
+  res.setHeader('Retry-After', '60');
+  if (json) return sendJson(res, 503, { success: false }, 'no-store');
+  return send(res, {
+    status: 503,
+    cache: 'no-store',
+    body: fillTemplate(template, buildHead({
+      title: BLOG_TITLE,
+      description: BLOG_DESCRIPTION
+    }), '\n<main>\n  <p>This page is taking longer than usual to load. Please try again in a minute.</p>\n</main>')
+  });
+}
+
 module.exports = async function handler(req, res) {
-  const template = await getTemplate(req);
-  if (!template) {
+  const url = new URL(req.url, 'http://localhost');
+  const key = (url.searchParams.get('slug') || '').trim();
+  const json = url.searchParams.get('format') === 'json';
+
+  const template = json ? null : await getTemplate(req);
+  if (!json && !template) {
     res.statusCode = 500;
     res.setHeader('Cache-Control', 'no-store');
     return res.end('Frontend build not found.');
   }
 
-  const url = new URL(req.url, 'http://localhost');
-  const slug = (url.searchParams.get('slug') || '').trim();
-
+  const context = { key, json, template };
   try {
-    return slug ? await renderPost(req, res, template, slug) : await renderIndex(req, res, template);
+    return key ? await renderPost(req, res, context) : await renderIndex(req, res, context);
   } catch (err) {
-    // API down or slow: serve the normal client-side page rather than an
-    // error, and keep it out of the edge cache for long.
     console.error('blog SSR failed:', err && err.message);
-    return send(res, { html: template, cache: CACHE_ERROR });
+    return sendUnavailable(res, context);
   }
 };
-
-// Exposed for local tests.
-module.exports.fillTemplate = fillTemplate;

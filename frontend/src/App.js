@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
-import AdScripts from './components/AdScripts';
 
 // Pages
 import HomePage from './pages/HomePage';
@@ -49,7 +48,6 @@ function App() {
   return (
     // If deploying under a subpath, set basename on Router (Vite: import.meta.env.BASE_URL, CRA: process.env.PUBLIC_URL)
     <Router>
-      <AdScripts>
       <Layout>
         <Suspense fallback={<AppLoading />}>
         <Routes>
@@ -107,7 +105,6 @@ function App() {
         </Routes>
         </Suspense>
       </Layout>
-      </AdScripts>
     </Router>
   );
 }

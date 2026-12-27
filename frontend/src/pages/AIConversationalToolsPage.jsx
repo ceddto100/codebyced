@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * AI & Conversational Toolss — dStatics Service Page
@@ -187,8 +188,7 @@ packages: [
 
   seo: {
     title: "AI & Conversational Tools | CodeByCed",
-    description:
-      "Affordable chatbots, voice assistants, AI content, RAG knowledge bots with citations, and lightweight predictive models. Startup-friendly packages.",
+    description: pageMeta['/services/ai-conversational-tools'].description,
     url: "https://codebyced.com/services/ai-conversational-tools",
   },
 };

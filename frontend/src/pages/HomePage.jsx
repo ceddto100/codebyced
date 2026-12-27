@@ -11,6 +11,7 @@ import CalButton from '../components/CalButton';
 import Button from '../components/Button';
 import ToolLogo from '../components/ToolLogo';
 import { TwoColumnSkeletonGrid, CardSkeleton } from '../components/Skeleton';
+import pageMeta from '../config/pageMeta.json';
 
 
 const HomePage = () => {
@@ -305,7 +306,7 @@ const HomePage = () => {
     <PageLayout>
       <Helmet>
         <title>CodeByCed | AI Tools, No-Code Automation & Web Development</title>
-        <meta name="description" content="CodeByCed is the blog and portfolio of developer Cedrick Carter: practical guides on AI tools, no-code automation, and web development for creators and small businesses." />
+        <meta name="description" content={pageMeta['/'].description} />
         {/* Optional: add structured data */}
         <script type="application/ld+json">
           {JSON.stringify(homepageStructuredData)}

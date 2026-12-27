@@ -2,11 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import StaticPage from '../../components/StaticPage';
 import Button from '../../components/Button';
+import pageMeta from '../../config/pageMeta.json';
 
 const AboutPage = () => (
   <StaticPage
     title="About | CodeByCed"
-    description="Learn who is behind CodeByCed, what the site covers, and how Cedrick Carter researches and writes every guide."
+    description={pageMeta['/about'].description}
     path="/about"
     heading="About CodeByCed"
   >

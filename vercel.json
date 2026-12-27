@@ -201,7 +201,7 @@
   ],
   "functions": {
     "api/blog-ssr.js": {
-      "includeFiles": "frontend/build/index.html",
+      "includeFiles": "frontend/build/{index.html,blog-data/**}",
       "maxDuration": 30
     }
   }

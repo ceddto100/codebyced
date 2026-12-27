@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * SEO Boost — Static Service Page
@@ -182,8 +183,7 @@ const content = {
 
   seo: {
     title: "SEO Boost | CodeByCed",
-    description:
-      "Affordable technical SEO audits, on-page optimization, Core Web Vitals tuning, and Schema.org structured data. Track results in Google Search Console.",
+    description: pageMeta['/services/seo-boost'].description,
     url: "https://codebyced.com/services/seo-boost"
   }
 };

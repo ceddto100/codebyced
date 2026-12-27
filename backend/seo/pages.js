@@ -1,7 +1,8 @@
 // Metadata for every public, indexable page. The server uses this to send real
 // <title>, description and canonical tags to crawlers (Googlebot, the AdSense
 // crawler, social previews) before React loads, and to build sitemap.xml.
-// Keep it in sync with the <Route>s in frontend/src/App.js.
+// Keep it in sync with the <Route>s in frontend/src/App.js and with
+// frontend/src/config/pageMeta.json (pageMeta.test.js checks both).
 // Optional per-page fields: `robots` (e.g. 'noindex, follow'), `sitemap: false`
 // (leave the page out of sitemap.xml) and `image` (Open Graph image path).
 
@@ -34,7 +35,7 @@ const pages = {
   },
   '/privacy-policy': {
     title: 'Privacy Policy | CodeByCed',
-    description: 'How CodeByCed collects, uses, and protects information, including cookies and advertising.',
+    description: 'How CodeByCed collects, uses, and protects information, including cookies and Google AdSense advertising.',
     changefreq: 'yearly',
     priority: 0.3
   },

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import CalButton from "../components/CalButton";
+import pageMeta from '../config/pageMeta.json';
 
 /**
  * App & Software Development — Static Service Page
@@ -172,8 +173,7 @@ const content = {
 
   seo: {
     title: "App & Software Development | CodeByCed",
-    description:
-      "Affordable MVP builds, React Native prototypes, and custom internal tools with auth, reports, and solid deployments. Startup-friendly packages.",
+    description: pageMeta['/services/app-development'].description,
     url: "https://codebyced.com/services/app-development"
   }
 };

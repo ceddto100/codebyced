@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import StaticPage from '../../components/StaticPage';
+import pageMeta from '../../config/pageMeta.json';
 
 const UPDATED = 'December 9, 2026';
 
 const TermsPage = () => (
   <StaticPage
     title="Terms of Use | CodeByCed"
-    description="The terms and conditions for using the CodeByCed website and its content."
+    description={pageMeta['/terms'].description}
     path="/terms"
     heading="Terms of Use"
     updated={UPDATED}

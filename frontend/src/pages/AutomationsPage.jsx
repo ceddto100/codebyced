@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import { getAutomations } from '../services/automationsService';
+import pageMeta from '../config/pageMeta.json';
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xjgekypd';
 
@@ -241,7 +242,7 @@ const AutomationsPage = () => {
         <title>AI Agent Employees | CodeByCed</title>
         <meta
           name="description"
-          content="Hire AI agent employees that work 24/7. Each agent handles an entire workflow end-to-end — from content creation to customer ops — so you can scale without headcount."
+          content={pageMeta['/automations'].description}
         />
       </Helmet>
 

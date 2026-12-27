@@ -2,14 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
-import { getBlogPosts } from '../services/blogService';
+import { getEmbeddedPosts, loadPosts } from '../services/publicBlog';
 import ShareButton from '../components/ShareButton';
 import { CardSkeletonGrid } from '../components/Skeleton';
+import LoadError from '../components/LoadError';
+import pageMeta from '../config/pageMeta.json';
+
+const newestFirst = (posts) => posts
+  .filter((post) => post.published === true)
+  .sort((a, b) => new Date(b.date) - new Date(a.date));
 
 const BlogPage = () => {
-  const [posts, setPosts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [posts, setPosts] = useState(() => newestFirst(getEmbeddedPosts() || []));
+  const [isLoading, setIsLoading] = useState(posts.length === 0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -22,40 +29,23 @@ const BlogPage = () => {
     };
     
     window.addEventListener('scroll', handleScroll);
-
-    const fetchPosts = async () => {
-      setIsLoading(true);
-      try {
-        const result = await getBlogPosts(1, 100); // Increased limit to show more posts
-        
-        if (!result.success) {
-          throw new Error(result.error || 'Failed to fetch blog posts');
-        }
-        
-        if (!Array.isArray(result.data)) {
-          console.error('Invalid response format:', result);
-          throw new Error('Invalid response format from API');
-        }
-        
-        // Filter for published posts and sort by date
-        const filteredPosts = result.data
-          .filter(post => post.published === true)
-          .sort((a, b) => new Date(b.date) - new Date(a.date));
-        
-        setPosts(filteredPosts);
-        setError(null);
-      } catch (err) {
-        console.error('Error fetching blog posts:', err);
-        setError(err.message || 'Failed to load blog posts. Please try again later.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPosts();
-    
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (getEmbeddedPosts()?.length) return undefined;
+    let active = true;
+    setIsLoading(true);
+    setFailed(false);
+    loadPosts()
+      .then((data) => active && setPosts(newestFirst(data)))
+      .catch((err) => {
+        console.error('Error fetching blog posts:', err);
+        if (active) setFailed(true);
+      })
+      .finally(() => active && setIsLoading(false));
+    return () => { active = false; };
+  }, [attempt]);
 
   // Format date to a more readable format
   const formatDate = (dateString) => {
@@ -104,7 +94,7 @@ const BlogPage = () => {
     <PageLayout>
       <Helmet>
         <title>Blog | CodeByCed - AI, Automation & Development Guides</title>
-        <meta name="description" content="Explore insights on technology and development, focusing on business automation, API integration, and AI solutions. Stay updated with the latest trends and best practices." />
+        <meta name="description" content={pageMeta['/blog'].description} />
         <meta name="keywords" content="technology blog, development insights, business automation, API integration, AI solutions, low-code development, workflow optimization, digital transformation, conversational AI" />
         
         {/* Open Graph Meta Tags */}
@@ -147,10 +137,10 @@ const BlogPage = () => {
         {/* Blog Posts Grid */}
         {isLoading ? (
           <CardSkeletonGrid count={6} />
-        ) : error ? (
-          <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-red-400 p-4 rounded-xl">
-            {error}
-          </div>
+        ) : failed ? (
+          <LoadError onRetry={() => setAttempt((n) => n + 1)}>
+            We couldn’t load the blog right now. Please try again in a moment.
+          </LoadError>
         ) : posts.length === 0 ? (
           <div className="backdrop-blur-sm bg-gray-900/80 border border-gray-800 text-yellow-400 p-4 rounded-xl">
             No blog posts found. Check back soon for new content!

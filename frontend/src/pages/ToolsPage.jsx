@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import { getApiUrl } from '../utils/api';
 import ToolLogo from '../components/ToolLogo';
-import SponsoredLink from '../components/SponsoredLink';
+import pageMeta from '../config/pageMeta.json';
 
 const ToolsPage = () => {
   const [tools, setTools] = useState([]);
@@ -89,7 +89,7 @@ const ToolsPage = () => {
     <PageLayout>
       <Helmet>
         <title>AI Tools & Automation</title>
-        <meta name="description" content="Empowering productivity through intelligent automation." />
+        <meta name="description" content={pageMeta['/tools'].description} />
       </Helmet>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -206,8 +206,6 @@ const ToolsPage = () => {
             ))
           )}
         </div>
-
-        {!isLoading && <SponsoredLink />}
       </div>
     </PageLayout>
   );
