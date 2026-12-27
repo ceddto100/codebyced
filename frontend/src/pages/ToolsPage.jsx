@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import PageLayout from '../components/PageLayout';
 import { getApiUrl } from '../utils/api';
 import ToolLogo from '../components/ToolLogo';
+import SponsoredLink from '../components/SponsoredLink';
 
 const ToolsPage = () => {
   const [tools, setTools] = useState([]);
@@ -205,6 +206,8 @@ const ToolsPage = () => {
             ))
           )}
         </div>
+
+        {!isLoading && <SponsoredLink />}
       </div>
     </PageLayout>
   );

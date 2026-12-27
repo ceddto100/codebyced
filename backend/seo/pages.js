@@ -34,7 +34,7 @@ const pages = {
   },
   '/privacy-policy': {
     title: 'Privacy Policy | CodeByCed',
-    description: 'How CodeByCed collects, uses, and protects information, including cookies and Google AdSense advertising.',
+    description: 'How CodeByCed collects, uses, and protects information, including cookies and advertising.',
     changefreq: 'yearly',
     priority: 0.3
   },
