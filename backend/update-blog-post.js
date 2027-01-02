@@ -7,8 +7,8 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb+srv://cedrickcarter:cedrick
   .then(() => {
     console.log('Connected to MongoDB');
     
-    // Find the blog post with hub1.png
-    Blog.find({ coverImage: { $regex: 'hub1.png', $options: 'i' } })
+    // Find the blog post with hub1.png (posts can't be published without Ced's Take)
+    Blog.find({ coverImage: { $regex: 'hub1.png', $options: 'i' }, cedsTake: /\S/ })
       .then(blogs => {
         if (blogs.length === 0) {
           console.log('No blog post found with hub1.png as coverImage');

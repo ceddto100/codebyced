@@ -23,7 +23,16 @@ Optional fields:
 - `tags` (array of strings)
 - `coverImage` (string URL)
 - `date` (date string)
-- `published` (boolean)
+- `published` (boolean, see "Drafts and Ced's Take" below)
+- `cedsTake` (string, plain text with blank lines between paragraphs; written by Ced, never generated)
+
+## Drafts and Ced's Take
+
+- A new post without `cedsTake` is always saved as a draft, even if the request says `"published": true`. Check `data.published` in the response.
+- `PUT /api/blog/:id` answers `400` when it would publish a draft whose `cedsTake` is empty, or empty the take of a published post.
+- Posts that were already published without a take stay published and editable.
+- Drafts are only returned with an admin token. Everyone else gets `404`, and lists leave them out.
+- `GET /api/blog?needsTake=true` (admin token) lists the drafts waiting for Ced's Take.
 
 ## Does JSON accept image uploads?
 
@@ -61,8 +70,7 @@ Example:
   "excerpt": "A short summary of the post.",
   "content": "Full markdown or plain text content goes here.",
   "tags": ["automation", "ai"],
-  "coverImage": "https://example.com/cover.jpg",
-  "published": true
+  "coverImage": "https://example.com/cover.jpg"
 }
 ```
 
@@ -76,8 +84,7 @@ curl -X POST http://localhost:5000/api/blog \
     "excerpt":"A short summary of the post.",
     "content":"Full markdown or plain text content goes here.",
     "tags":["automation","ai"],
-    "coverImage":"https://example.com/cover.jpg",
-    "published":true
+    "coverImage":"https://example.com/cover.jpg"
   }'
 ```
 

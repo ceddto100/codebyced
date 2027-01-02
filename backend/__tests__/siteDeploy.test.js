@@ -1,6 +1,9 @@
 const express = require('express');
 const request = require('supertest');
 
+// Missing from the committed node_modules; these tests don't use it.
+jest.mock('jsonwebtoken', () => ({ verify: jest.fn() }), { virtual: true });
+
 const mockBlog = {
   create: jest.fn(),
   findOne: jest.fn(),

@@ -3,6 +3,10 @@ const router = express.Router();
 const Blog = require('../models/Blog');
 const { slugify, isObjectId } = require('../utils/slugify');
 const { requestSiteDeploy } = require('../services/siteDeploy');
+const { optionalAuth } = require('../middleware/auth');
+const {
+  PUBLIC_FILTER, NEEDS_TAKE_FILTER, hasTake, readPostFields, publishingError
+} = require('../utils/blogPublishing');
 
 // Accepts either a readable slug ("my-first-post") or a legacy Mongo id.
 const findByIdOrSlug = (idOrSlug) => (
@@ -11,8 +15,8 @@ const findByIdOrSlug = (idOrSlug) => (
     : Blog.findOne({ slug: String(idOrSlug).toLowerCase() })
 );
 
-// GET all blog posts
-router.get('/', async (req, res) => {
+// GET all blog posts. Drafts are only listed for a logged-in admin.
+router.get('/', optionalAuth, async (req, res) => {
   try {
     // Optional query params for filtering
     const filter = {};
@@ -21,6 +25,13 @@ router.get('/', async (req, res) => {
     }
     if (req.query.published) {
       filter.published = req.query.published === 'true';
+    }
+    if (!req.admin && filter.published !== true) {
+      Object.assign(filter, PUBLIC_FILTER);
+    }
+    // Admin only: drafts waiting for Ced's Take
+    if (req.admin && req.query.needsTake === 'true') {
+      Object.assign(filter, NEEDS_TAKE_FILTER);
     }
 
     // Add search functionality
@@ -60,12 +71,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET a single blog post (by slug or legacy id)
-router.get('/:id', async (req, res) => {
+// GET a single blog post (by slug or legacy id). For visitors a draft doesn't exist.
+router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const blog = await findByIdOrSlug(req.params.id);
     
-    if (!blog) {
+    if (!blog || (blog.published === false && !req.admin)) {
       return res.status(404).json({
         success: false,
         error: 'Blog post not found'
@@ -85,6 +96,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST a new blog post
+// Without Ced's Take it is always saved as a draft, whatever the request asks for.
 router.post('/', async (req, res) => {
   try {
     // The automation may retry; never make a second copy of the same post.
@@ -101,7 +113,9 @@ router.post('/', async (req, res) => {
       }
     }
 
-    const blog = await Blog.create(req.body);
+    const fields = readPostFields(req.body);
+    fields.published = fields.published === true && hasTake(fields.cedsTake);
+    const blog = await Blog.create(fields);
     if (blog.published) requestSiteDeploy();
 
     res.status(201).json({
@@ -119,10 +133,10 @@ router.post('/', async (req, res) => {
 // PUT (update) a blog post
 // Slugs stay stable when the title changes (so links never break); they only
 // change when the author explicitly edits the slug field.
+// A draft can only be published once Ced's Take is filled in.
 router.put('/:id', async (req, res) => {
   try {
-    const update = { ...req.body };
-    delete update._id;
+    const update = readPostFields(req.body);
     if (Object.prototype.hasOwnProperty.call(update, 'slug')) {
       const requested = slugify(update.slug);
       if (requested) {
@@ -132,7 +146,18 @@ router.put('/:id', async (req, res) => {
       }
     }
 
-    const before = await Blog.findById(req.params.id).select('published');
+    const before = await Blog.findById(req.params.id).select('published cedsTake');
+    if (!before) {
+      return res.status(404).json({
+        success: false,
+        error: 'Blog post not found'
+      });
+    }
+    const notAllowed = publishingError(before, update);
+    if (notAllowed) {
+      return res.status(400).json({ success: false, error: notAllowed });
+    }
+
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
       update,
@@ -152,7 +177,7 @@ router.put('/:id', async (req, res) => {
     }
     
     // Published, edited while public, or just unpublished. Draft edits don't count.
-    if (blog.published || before?.published) requestSiteDeploy();
+    if (blog.published || before.published) requestSiteDeploy();
 
     res.status(200).json({
       success: true,

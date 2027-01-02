@@ -38,17 +38,27 @@ export const getEmbeddedPost = (key) => {
 
 export const getEmbeddedPosts = () => readEmbedded('blog-index-data');
 
-const request = async (url) => {
+const request = async (url, headers) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { headers, signal: controller.signal });
     // Proxies can also answer 404 while the server is down; trust only our own JSON.
     const body = await res.json().catch(() => null);
     return { status: res.status, ok: res.ok, body };
   } finally {
     clearTimeout(timer);
   }
+};
+
+// The API only returns drafts to a logged-in admin. An expired login must not break
+// the public page, so fall back to what every visitor sees.
+const requestLive = async (url) => {
+  if (isAdmin()) {
+    const res = await request(url, { Authorization: `Bearer ${localStorage.getItem('admin_token')}` });
+    if (res.status !== 401) return res;
+  }
+  return request(url);
 };
 
 const load = async (cachedUrl, apiUrl, onRetry) => {
@@ -59,7 +69,7 @@ const load = async (cachedUrl, apiUrl, onRetry) => {
     return body.data;
   }];
   const live = async () => {
-    const { ok, status, body } = await request(apiUrl);
+    const { ok, status, body } = await requestLive(apiUrl);
     if (status === 404 && body?.success === false) throw new PostNotFoundError();
     if (!ok || !body?.data) throw new Error(`API error: ${status}`);
     // Drafts are private; the cached endpoint answers 404 for them too.

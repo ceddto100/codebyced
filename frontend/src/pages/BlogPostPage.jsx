@@ -23,6 +23,7 @@ const normalizePost = (data) => ({
   content: typeof data.content === 'string' ? data.content :
     typeof data.content === 'object' ? JSON.stringify(data.content) : '',
   excerpt: String(data.excerpt || ''),
+  cedsTake: String(data.cedsTake || ''),
   date: data.date || new Date().toISOString(),
   tags: Array.isArray(data.tags) ? data.tags.map((tag) => String(tag)) : [],
   coverImage: normalizeCoverImage(data.coverImage)

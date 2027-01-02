@@ -8,7 +8,16 @@ import Pagination from '../../components/Pagination';
 
 const PAGE_SIZE = 10;
 
-const emptyPost = { title: '', slug: '', excerpt: '', content: '', tags: '', coverImage: '', published: true };
+const emptyPost = { title: '', slug: '', excerpt: '', content: '', tags: '', coverImage: '', cedsTake: '', published: false };
+
+const FILTERS = [
+  { id: 'all', label: 'All posts', query: '' },
+  { id: 'needsTake', label: 'Waiting for my take', query: '&needsTake=true' },
+  { id: 'drafts', label: 'All drafts', query: '&published=false' },
+  { id: 'published', label: 'Published', query: '&published=true' },
+];
+
+const hasTake = (post) => !!(post.cedsTake || '').trim();
 
 const BlogManager = () => {
   const navigate = useNavigate();
@@ -20,12 +29,14 @@ const BlogManager = () => {
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
   const [pageInfo, setPageInfo] = useState({ pages: 1, total: 0 });
+  const [filter, setFilter] = useState('all');
   const token = localStorage.getItem('admin_token');
 
   const fetchPosts = useCallback(async () => {
     if (!token) { navigate('/admin/login'); return; }
     try {
-      const res = await fetch(getApiUrl(`/blog?page=${page}&limit=${PAGE_SIZE}`), {
+      const { query } = FILTERS.find((f) => f.id === filter);
+      const res = await fetch(getApiUrl(`/blog?page=${page}&limit=${PAGE_SIZE}${query}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) { navigate('/admin/login'); return; }
@@ -38,22 +49,26 @@ const BlogManager = () => {
       setPageInfo({ pages, total: json.total ?? items.length });
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  }, [token, navigate, page]);
+  }, [token, navigate, page, filter]);
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // The button that was clicked decides; Enter in a field uses the first one.
+    const action = e.nativeEvent.submitter?.value;
+    const published = action === 'publish' || (form.published && action !== 'draft');
     setSaving(true);
     setError('');
     try {
       const payload = {
         ...form,
+        published,
         tags: typeof form.tags === 'string' ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : form.tags,
       };
       if (editing === 'new') {
@@ -64,7 +79,10 @@ const BlogManager = () => {
       setEditing(null);
       setForm(emptyPost);
       await fetchPosts();
-    } catch (err) { setError(err.message); }
+    } catch (err) {
+      setError(err.message);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     finally { setSaving(false); }
   };
 
@@ -77,6 +95,7 @@ const BlogManager = () => {
       content: post.content,
       tags: (post.tags || []).join(', '),
       coverImage: post.coverImage || '',
+      cedsTake: post.cedsTake || '',
       published: post.published,
     });
   };
@@ -90,6 +109,12 @@ const BlogManager = () => {
   };
 
   const togglePublished = async (post) => {
+    // A draft needs Ced's Take first, so open it instead.
+    if (!post.published && !hasTake(post)) {
+      handleEdit(post);
+      return;
+    }
+    setError('');
     try {
       await apiRequest(`/blog/${post._id}`, 'PUT', { published: !post.published });
       await fetchPosts();
@@ -132,11 +157,30 @@ const BlogManager = () => {
               <label className="block text-sm font-medium text-gray-300 mb-2">Cover Image URL</label>
               <input name="coverImage" value={form.coverImage} onChange={handleChange} className="w-full px-4 py-3 bg-gray-800/60 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
-            <div className="flex items-center gap-3">
-              <input type="checkbox" name="published" checked={form.published} onChange={handleChange} id="published" className="w-4 h-4 rounded" />
-              <label htmlFor="published" className="text-gray-300 text-sm">Published</label>
+            <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-4">
+              <label htmlFor="cedsTake" className="block text-sm font-medium text-cyan-300 mb-2">Ced&apos;s Take</label>
+              <textarea id="cedsTake" name="cedsTake" value={form.cedsTake} onChange={handleChange} rows={8} placeholder="Your own view on this story..." className="w-full px-4 py-3 bg-gray-800/60 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <p className="text-xs text-gray-400 mt-1">
+                Shown in its own box after the intro. Leave a blank line between paragraphs.
+                {!form.published && ' Needed before the post can be published.'}
+              </p>
             </div>
-            <Button type="submit" disabled={saving} fullWidth>{saving ? 'Saving...' : editing === 'new' ? 'Create Post' : 'Update Post'}</Button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              {form.published ? (
+                <>
+                  <Button type="submit" value="update" disabled={saving} fullWidth>{saving ? 'Saving...' : 'Update Post'}</Button>
+                  <Button type="submit" value="draft" variant="ghost" disabled={saving} fullWidth>Unpublish to Draft</Button>
+                </>
+              ) : (
+                <>
+                  <Button type="submit" value="draft" variant="ghost" disabled={saving} fullWidth>{saving ? 'Saving...' : 'Save Draft'}</Button>
+                  <Button type="submit" value="publish" disabled={saving || !hasTake(form)} fullWidth>Publish</Button>
+                </>
+              )}
+            </div>
+            {form.published && !hasTake(form) && (
+              <p className="text-xs text-gray-400">This post is live without a take and can stay that way. If you unpublish it, it will need one before it can go live again.</p>
+            )}
           </form>
         </div>
       </PageLayout>
@@ -154,7 +198,20 @@ const BlogManager = () => {
           <Button onClick={() => { setEditing('new'); setForm(emptyPost); }} size="sm">+ New Post</Button>
         </div>
         {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">{error}</div>}
-        {loading ? <p className="text-gray-400">Loading...</p> : posts.length === 0 ? <p className="text-gray-500">No posts yet. Create your first one!</p> : (
+        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter posts">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => { setFilter(f.id); setPage(1); }}
+              className={`px-4 py-2 text-sm rounded-lg border transition-colors ${filter === f.id ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300' : 'bg-gray-800/60 border-gray-700 text-gray-400 hover:text-white'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        {loading ? <p className="text-gray-400">Loading...</p> : posts.length === 0 ? <p className="text-gray-500">{filter === 'all' ? 'No posts yet. Create your first one!' : filter === 'needsTake' ? 'No drafts are waiting for your take.' : 'No posts here.'}</p> : (
           <div className="backdrop-blur-sm bg-gray-900/80 rounded-xl border border-gray-800 overflow-hidden">
             <table className="w-full text-left">
               <thead className="border-b border-gray-800">
@@ -181,6 +238,9 @@ const BlogManager = () => {
                       <button onClick={() => togglePublished(post)} className={`text-xs px-3 py-1 rounded-full cursor-pointer transition-colors ${post.published ? 'bg-green-500/10 text-green-400 hover:bg-green-500/20' : 'bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20'}`}>
                         {post.published ? 'Published' : 'Draft'}
                       </button>
+                      {!post.published && !hasTake(post) && (
+                        <span className="block mt-1 text-xs text-gray-400">Needs your take</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
                       <button onClick={() => handleEdit(post)} className="text-cyan-400 hover:text-cyan-300 text-sm">Edit</button>
