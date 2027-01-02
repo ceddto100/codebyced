@@ -47,6 +47,28 @@ const sanitizeForSsr = (html = '') => String(html)
   .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
   .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
 
+// Plain text: blank lines separate paragraphs, single line breaks are kept.
+const renderTake = (take) => {
+  const paragraphs = String(take || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (!paragraphs.length) return '';
+  return `<aside aria-label="Ced&#39;s Take"><h2>Ced&#39;s Take</h2>${paragraphs
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br />')}</p>`).join('')}</aside>`;
+};
+
+// Puts Ced's Take right after the intro (the first paragraph with text), like
+// frontend/src/components/PostContent.jsx does in the browser.
+const insertTake = (html, take) => {
+  const box = renderTake(take);
+  if (!box) return html;
+  for (const match of html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    if (stripTags(match[1])) {
+      const end = match.index + match[0].length;
+      return `${html.slice(0, end)}${box}${html.slice(end)}`;
+    }
+  }
+  return `${box}${html}`;
+};
+
 const absoluteUrl = (value) => {
   if (!value || typeof value !== 'string' || !value.trim()) return DEFAULT_IMAGE;
   const v = value.trim();
@@ -115,7 +137,7 @@ function renderPostBody(post) {
     <h1>${escapeHtml(post.title)}</h1>
     <p>By <a href="/about">${escapeHtml(post.author || AUTHOR)}</a> · <time datetime="${new Date(post.date).toISOString()}">${escapeHtml(formatDate(post.date))}</time></p>
     ${post.coverImage ? `<img src="${escapeHtml(absoluteUrl(post.coverImage))}" alt="${escapeHtml(post.title)}" />` : ''}
-    <div>${sanitizeForSsr(post.content)}</div>
+    <div>${insertTake(sanitizeForSsr(post.content), post.cedsTake)}</div>
     ${post.tags && post.tags.length ? `<p>Tags: ${post.tags.map(escapeHtml).join(', ')}</p>` : ''}
     <p><a href="${escapeHtml(url)}">Permalink</a></p>
   </article>
@@ -240,7 +262,7 @@ function createSeoMiddleware({ buildDir }) {
       let post;
       if (isObjectId(key)) {
         post = await Blog.findById(key).lean();
-        if (post && post.slug) {
+        if (post && post.slug && post.published !== false) {
           // Old numeric-looking URL -> permanent redirect to the readable one
           return res.redirect(301, `/blog/${post.slug}`);
         }

@@ -32,6 +32,13 @@ const blogSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Blog content is required']
   },
+  // Ced's own commentary, plain text with blank lines between paragraphs.
+  // Only ever written by hand in the admin; never filled in automatically.
+  cedsTake: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   tags: {
     type: [String],
     default: []

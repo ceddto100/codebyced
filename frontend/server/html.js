@@ -47,6 +47,28 @@ const contentToHtml = (content = '') => (
   looksLikeHtml(content) ? sanitizeForSsr(content) : markdownToBasicHtml(content)
 );
 
+// Plain text: blank lines separate paragraphs, single line breaks are kept.
+const renderTake = (take) => {
+  const paragraphs = String(take || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (!paragraphs.length) return '';
+  return `<aside aria-label="Ced&#39;s Take"><h2>Ced&#39;s Take</h2>${paragraphs
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br />')}</p>`).join('')}</aside>`;
+};
+
+// Puts Ced's Take right after the intro (the first paragraph with text), like
+// frontend/src/components/PostContent.jsx does in the browser.
+const insertTake = (html, take) => {
+  const box = renderTake(take);
+  if (!box) return html;
+  for (const match of html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    if (stripTags(match[1])) {
+      const end = match.index + match[0].length;
+      return `${html.slice(0, end)}${box}${html.slice(end)}`;
+    }
+  }
+  return `${box}${html}`;
+};
+
 const absoluteUrl = (value) => {
   if (!value || typeof value !== 'string' || !value.trim()) return DEFAULT_IMAGE;
   const v = value.trim();
@@ -113,6 +135,7 @@ module.exports = {
   safeJson,
   stripTags,
   contentToHtml,
+  insertTake,
   absoluteUrl,
   toIso,
   formatDate,

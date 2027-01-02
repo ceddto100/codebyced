@@ -16,4 +16,14 @@ const auth = (req, res, next) => {
   }
 };
 
+// For public GET routes: a visitor without a token goes through as a visitor, an
+// admin gets req.admin. A bad or expired token is a 401, as everywhere else.
+const optionalAuth = (req, res, next) => {
+  res.vary('Authorization');
+  if (!req.headers.authorization) return next();
+  res.set('Cache-Control', 'private, no-store');
+  return auth(req, res, next);
+};
+
 module.exports = auth;
+module.exports.optionalAuth = optionalAuth;

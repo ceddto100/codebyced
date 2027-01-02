@@ -52,7 +52,7 @@ const toSummary = ({ _id, slug, title, excerpt, date, updatedAt, tags, coverImag
   _id, slug, title, excerpt, date, updatedAt, tags, coverImage, published: true
 });
 const toPost = (post) => ({
-  ...toSummary(post), author: post.author, content: post.content, createdAt: post.createdAt
+  ...toSummary(post), author: post.author, content: post.content, cedsTake: post.cedsTake, createdAt: post.createdAt
 });
 
 module.exports = { fetchPost, fetchPosts, isPublic, toSummary, toPost };

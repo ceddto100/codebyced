@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const {
-  SITE_URL, SITE_NAME, AUTHOR, escapeHtml, safeJson, stripTags, contentToHtml,
+  SITE_URL, SITE_NAME, AUTHOR, escapeHtml, safeJson, stripTags, contentToHtml, insertTake,
   absoluteUrl, toIso, formatDate, buildHead, fillTemplate
 } = require('../server/html');
 const { fetchPost, fetchPosts, toSummary, toPost, isPublic } = require('../server/blogApi');
@@ -119,7 +119,7 @@ function renderPostBody(post, canonical) {
     <h1>${escapeHtml(post.title)}</h1>
     <p>By <a href="/about">${escapeHtml(post.author || AUTHOR)}</a>${iso ? ` · <time datetime="${iso}">${escapeHtml(formatDate(iso))}</time>` : ''}</p>
     ${post.coverImage ? `<img src="${escapeHtml(absoluteUrl(post.coverImage))}" alt="${escapeHtml(post.title)}" />` : ''}
-    <div>${contentToHtml(post.content)}</div>
+    <div>${insertTake(contentToHtml(post.content), post.cedsTake)}</div>
     ${post.tags && post.tags.length ? `<p>Tags: ${post.tags.map(escapeHtml).join(', ')}</p>` : ''}
     <p><a href="${escapeHtml(canonical)}">Permalink</a></p>
   </article>

@@ -1,6 +1,7 @@
 const express = require('express');
 const Blog = require('../models/Blog');
 const { isObjectId } = require('../utils/slugify');
+const { PUBLIC_FILTER } = require('../utils/blogPublishing');
 
 const router = express.Router();
 
@@ -30,7 +31,10 @@ const toAbsoluteImageUrl = (coverImage) => {
 router.get('/blog/:id', async (req, res) => {
   try {
     const key = req.params.id;
-    const query = isObjectId(key) ? Blog.findById(key) : Blog.findOne({ slug: key.toLowerCase() });
+    const query = Blog.findOne({
+      ...(isObjectId(key) ? { _id: key } : { slug: key.toLowerCase() }),
+      ...PUBLIC_FILTER
+    });
     const post = await query.select('title slug excerpt coverImage date');
 
     if (!post) {
